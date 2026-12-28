@@ -1,0 +1,49 @@
+races:
+  - id: core.human
+    name: "Human"
+    description: "Adaptable folk found across Lanternford guilds, river trade, and Sunspire houses."
+    attributeOffsets:
+      int: 2
+      cha: 2
+      dis: 2
+    flavorPerk: "Frontier Adaptability"
+  - id: core.elf
+    name: "Elf"
+    description: "Long-lived archivists, grove-keepers, and patient artisans."
+    attributeOffsets:
+      agi: 3
+      int: 2
+      arc: 3
+    flavorPerk: "Long-Sight & Steady Breath"
+  - id: core.dwarf
+    name: "Dwarf"
+    description: "Master smiths, bridge builders, and plainspoken contract keepers."
+    attributeOffsets:
+      str: 3
+      vit: 4
+      dis: 2
+    flavorPerk: "Stone-Steady Constitution"
+  - id: core.wolfkin
+    name: "Wolfkin"
+    description: "Sharp-sensed beastkin celebrated along Emerald Reach courier lines."
+    attributeOffsets:
+      agi: 4
+      vit: 3
+      cha: 2
+    flavorPerk: "Keen Hearing & Trail Nose"
+  - id: core.monster_folk
+    name: "Monster-Folk"
+    description: "Lamia, arachne, slime-kin, harpy, and dragonkin neighbors thriving in Lanternford."
+    attributeOffsets:
+      vit: 3
+      arc: 3
+      cha: 2
+    flavorPerk: "Glassfen Resilience"
+  - id: core.demonkin
+    name: "Demonkin"
+    description: "Vespera kin with curled horns, sharp wits, and deep respect for explicit consent."
+    attributeOffsets:
+      arc: 4
+      cha: 3
+      int: 2
+    flavorPerk: "Reactive Mana Vessel"

@@ -1,0 +1,117 @@
+scenes:
+  - id: core.scene_talia_intro
+    title: "Muddy Boots on the Terrace"
+    start: "intro"
+    nodes:
+      intro:
+        type: "narrative"
+        speaker: "Talia Redbrier"
+        portrait: "smiling"
+        sfx: "door_knock_soft"
+        text: |
+          **Talia Redbrier** pauses beneath the amber gate-lamp, ears perking brightly as she wipes Emerald Reach mud off her boots.
+          "Morning, {{player.name}}! I heard {{sanctuary.name}} helps folks aiming for a Guild Silver Courier badge—think you've got room for a fast pair of paws?"
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_talia_silver_trial
+    title: "The Silver Courier Trial"
+    start: "intro"
+    nodes:
+      intro:
+        type: "narrative"
+        speaker: "Guild Examiner"
+        portrait: "neutral"
+        text: "Fog curls along the steep ridge markers. Only couriers who clear the timed trail without losing a single wax seal earn Silver rank."
+        next: "check"
+      check:
+        type: "skill_check"
+        check:
+          actor: "trainee"
+          attributes:
+            agi: 0.45
+            vit: 0.35
+          skills:
+            survival: 0.85
+          difficulty: 60
+          allowPartial: true
+          assistantHelps: true
+        outcomes:
+          critical_success: "win_crit"
+          success: "win"
+          partial: "win_partial"
+          failure: "fail"
+      win_crit:
+        type: "effect"
+        deltas:
+          milestones: ["talia.silver_trial_passed"]
+          flags: { set: ["talia.silver_trial_passed"] }
+          renown: 8
+          relationships: { trust: 6, affection: 6 }
+          conditions: { mood: 15 }
+        next: "out_win"
+      win:
+        type: "effect"
+        deltas:
+          milestones: ["talia.silver_trial_passed"]
+          flags: { set: ["talia.silver_trial_passed"] }
+          renown: 5
+          relationships: { trust: 4, affection: 4 }
+        next: "out_win"
+      win_partial:
+        type: "effect"
+        deltas:
+          milestones: ["talia.silver_trial_passed"]
+          flags: { set: ["talia.silver_trial_passed"] }
+          conditions: { exhaustion: 16, stress: 10 }
+        next: "out_win"
+      fail:
+        type: "effect"
+        deltas:
+          conditions: { stress: 8, mood: -6 }
+        next: "out_fail"
+      out_win:
+        type: "narrative"
+        speaker: "Talia Redbrier"
+        portrait: "smiling"
+        sfx: "success_bell"
+        text: "She drops her satchel straight into the Guild basket with minutes to spare, tail wagging furiously as they pin the Silver clasp to her cloak."
+        next: "done"
+      out_fail:
+        type: "narrative"
+        speaker: "Talia Redbrier"
+        portrait: "tired"
+        sfx: "gentle_fail"
+        text: "She catches her breath smiling wryly. 'Missed by two bells! Give me a few more ridge runs and I'll crush it next season.'"
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_talia_ending_pathfinder
+    title: "Golden-Road Pathfinder"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        speaker: "Narrator"
+        portrait: "smiling"
+        text: |
+          With her Silver Pathfinder clasp gleaming beneath Lanternford's amber bridge lamps, **{{trainee.name}}** opens the quickest safe mail-line across the Emerald Reach—and always saves a warm pot of cider on the porch of **{{sanctuary.name}}**.
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_talia_ending_partner
+    title: "Lanternford Hearth Partner & Captain"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        speaker: "Talia Redbrier"
+        portrait: "warm"
+        text: |
+          "Guess I'm terrible at leaving the best trailhead I ever found," **{{trainee.name}}** laughs, resting her hand comfortably in {{player.name}}'s. From Lanternford to the border ridges, every road leads back home together.
+        next: "done"
+      done:
+        type: "end_scene"

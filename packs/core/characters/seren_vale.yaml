@@ -1,0 +1,140 @@
+id: core.seren_vale
+name: "Seren Vale"
+shortName: "Seren"
+species: "half-elf"
+pronouns:
+  subject: "she"
+  object: "her"
+  possessive: "her"
+  reflexive: "herself"
+  pluralVerb: false
+tagline: "Quiet ledger-clerk and herbalist fleeing an outlaw borderland magnate."
+unlock:
+  minRenown: 30
+  requiresWarningAck:
+    - "cw:past-slavery"
+    - "cw:pursuit-violence"
+contentWarnings:
+  - "cw:past-slavery"
+  - "cw:pursuit-violence"
+  - "healing-arc"
+  - "slow-burn-romance"
+  - "adult-consensual"
+romancePreference: "monogamous"
+startingStats:
+  attributes:
+    str: 18
+    agi: 32
+    vit: 24
+    int: 46
+    arc: 22
+    cha: 26
+    dis: 48
+  skills:
+    martial: 10
+    spellcraft: 8
+    alchemy: 18
+    crafting: 12
+    survival: 20
+    subterfuge: 42
+    scholarship: 40
+    etiquette: 22
+    performance: 10
+    commerce: 28
+    domestic: 32
+    healing: 34
+    intimacy: 6
+  conditions:
+    health: 88
+    exhaustion: 22
+    stress: 38
+    mood: 46
+  relationships:
+    trust: 15
+    affection: 12
+    desire: 8
+baseCaps:
+  default: 105
+  int: 135
+  dis: 130
+  subterfuge: 135
+  scholarship: 135
+  healing: 130
+customStats:
+  - id: guard
+    label: "Emotional Guard"
+    min: 0
+    max: 100
+    initial: 80
+    displayColor: "#6366f1"
+    invertBarMeaning: true
+    description: "Protective walls built from surviving captivity. Lowers as trust and safety grow."
+    thresholds:
+      - at: 60
+        label: "Wary"
+      - at: 25
+        label: "Open"
+  - id: pursuit_heat
+    label: "Drell's Pursuit"
+    min: 0
+    max: 100
+    initial: 15
+    displayColor: "#e11d48"
+    invertBarMeaning: true
+    description: "How close Lord Cassian Drell's trackers are to Lanternford."
+    thresholds:
+      - at: 50
+        label: "Rumors"
+      - at: 75
+        label: "Trackers Near"
+      - at: 100
+        label: "Cornered"
+tagAffinities:
+  study: 25
+  domestic: 18
+  stealth: 22
+  rest: 20
+  alchemy: 12
+  magic: 5
+  physical: -8
+  performance: -20
+  social: -12
+  risky: -25
+  intimate: -30
+consentProfile:
+  minIntimateTrust: 65
+  minIntimateDesire: 35
+  willingnessHook: "scripts/seren_hooks.js#onActivityWillingness"
+  respectRefusalTrustBonus: 2
+graduation:
+  minDay: 180
+  requireFlag: "seren.freedom_resolved"
+  softDeadlineDay: 360
+  hardDeadlineDay: 450
+  milestones:
+    - id: "seren.proof_verified"
+      label: "Verify the Forged Indenture Ledgers"
+    - id: "seren.warden_ally"
+      label: "Secure a Concord Warden Contact"
+    - id: "seren.freedom_resolved"
+      label: "Resolve Lord Drell's Pursuit"
+introSceneId: "core.scene_seren_intro"
+portraits:
+  default: "assets/portraits/seren/neutral.webp"
+  expressions:
+    neutral: "assets/portraits/seren/neutral.webp"
+    guarded: "assets/portraits/seren/guarded.webp"
+    warm: "assets/portraits/seren/warm.webp"
+    smiling: "assets/portraits/seren/smiling.webp"
+    blush: "assets/portraits/seren/blush.webp"
+    tense: "assets/portraits/seren/tense.webp"
+hooks:
+  onWeekStart: "scripts/seren_hooks.js#onWeekStart"
+  onActivityWillingness: "scripts/seren_hooks.js#onActivityWillingness"
+  onActivityComplete: "scripts/seren_hooks.js#onActivityComplete"
+endings:
+  - "core.seren_unbroken_dawn"
+  - "core.seren_archivist_love"
+  - "core.seren_blade_chains"
+  - "core.seren_new_name"
+  - "core.seren_fled_alone"

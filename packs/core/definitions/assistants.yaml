@@ -1,0 +1,43 @@
+assistants:
+  - id: core.asst_bram
+    name: "Bram Ironkettle"
+    species: "dwarf"
+    weeklyWageGold: 25
+    perks:
+      - "perk.martial_mentor"
+      - "perk.forge_mastery"
+    stats:
+      str: 72
+      vit: 78
+      martial: 74
+      crafting: 82
+      survival: 50
+    bio: "Retired dwarven sapper and smith who loves ginger stew and sturdy footwork."
+  - id: core.asst_lyris
+    name: "Lyris Melvane"
+    species: "elf"
+    weeklyWageGold: 30
+    perks:
+      - "perk.stagecraft_coach"
+      - "perk.noble_etiquette"
+    stats:
+      cha: 76
+      agi: 68
+      etiquette: 80
+      performance: 78
+      commerce: 58
+    bio: "Former festival courtier who helps scholars polish presentations and couriers shine at galas."
+  - id: core.asst_pip
+    name: "Pip Mossback"
+    species: "monster_folk"
+    weeklyWageGold: 28
+    perks:
+      - "perk.alchemical_license"
+      - "perk.bedside_care"
+    stats:
+      int: 74
+      arc: 62
+      alchemy: 78
+      healing: 76
+      scholarship: 64
+    bio: "Fast-talking Glassfen veteran apothecary who keeps the pantry remedies topped up."

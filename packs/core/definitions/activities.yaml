@@ -1,0 +1,348 @@
+activities:
+  - id: core.activity_yard_sparring
+    name: "Yard Sparring"
+    category: "training"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["physical", "martial"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { str: 2.4, vit: 1.8 }
+      skills: { martial: 3.0 }
+      conditions: { exhaustion: 14, stress: 4, mood: 0 }
+    summary: "Wooden-blade footwork and endurance drills in the Hearth courtyard."
+
+  - id: core.activity_courier_run
+    name: "Courier Trail Run"
+    category: "training"
+    slotEligibility: ["day"]
+    allowWeekends: true
+    hours: 4
+    tags: ["physical", "outdoors"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { agi: 2.6, vit: 1.6 }
+      skills: { survival: 2.8 }
+      conditions: { exhaustion: 13, stress: 2, mood: 2 }
+    summary: "Timed pace run along the mossy ridges overlooking Lanternford."
+
+  - id: core.activity_ley_drill
+    name: "Ley-Channeling Drill"
+    category: "study"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["study", "magic"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { arc: 2.6, dis: 1.2 }
+      skills: { spellcraft: 3.0 }
+      conditions: { exhaustion: 7, stress: 9, mood: 0 }
+    summary: "Steady breath-and-vessel exercises balancing ambient mana flow."
+
+  - id: core.activity_collegium_audit
+    name: "Collegium Seminar Audit"
+    category: "study"
+    slotEligibility: ["day"]
+    allowWeekends: false
+    hours: 4
+    tags: ["study", "magic", "social"]
+    requires:
+      anyOf:
+        - playerPerk: "perk.arcane_tutor"
+        - assistantPerk: "perk.arcane_tutor"
+        - playerPerk: "perk.library_access"
+        - questCompleted: "core.quest_collegium_pass"
+    goldCost: 6
+    goldReward: 0
+    effects:
+      attributes: { int: 2.2, arc: 2.0 }
+      skills: { spellcraft: 2.6, scholarship: 2.4 }
+      conditions: { exhaustion: 7, stress: 8, mood: 0 }
+    summary: "Sit in on open Tier-2 Leycraft lectures and annotated demonstrations."
+
+  - id: core.activity_alchemy_bench
+    name: "Alchemy Bench Practice"
+    category: "training"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["alchemy", "study"]
+    goldCost: 4
+    goldReward: 0
+    effects:
+      attributes: { int: 2.0, arc: 1.4 }
+      skills: { alchemy: 3.0, healing: 1.2 }
+      conditions: { exhaustion: 8, stress: 6, mood: 1 }
+    summary: "Distill amber tonics, reagent salts, and soothing mint poultices."
+
+  - id: core.activity_craft_workshop
+    name: "Forge & Leather Bench"
+    category: "training"
+    slotEligibility: ["day"]
+    allowWeekends: true
+    hours: 4
+    tags: ["craft", "physical"]
+    goldCost: 4
+    goldReward: 0
+    effects:
+      attributes: { str: 1.8, vit: 1.6 }
+      skills: { crafting: 3.2 }
+      conditions: { exhaustion: 11, stress: 4, mood: 1 }
+    summary: "Repair buckles, harness straps, and practice steady artisan joinery."
+
+  - id: core.activity_library_study
+    name: "Hearth Library Study"
+    category: "study"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["study"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { int: 2.2, dis: 1.6 }
+      skills: { scholarship: 3.0, commerce: 1.0 }
+      conditions: { exhaustion: 5, stress: 6, mood: 0 }
+    summary: "Quiet reading across Concord law digests, ledgers, and frontier maps."
+
+  - id: core.activity_etiquette_tea
+    name: "Tea & Etiquette Salon"
+    category: "training"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["social", "etiquette"]
+    goldCost: 2
+    goldReward: 0
+    effects:
+      attributes: { cha: 1.6, dis: 1.0 }
+      skills: { etiquette: 2.4 }
+      conditions: { exhaustion: 3, stress: 2, mood: 3 }
+    summary: "Practice poised greetings, tea service, and calm diplomatic phrasing."
+
+  - id: core.activity_stage_rehearsal
+    name: "Tavern Stage Rehearsal"
+    category: "training"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["performance", "social"]
+    goldCost: 0
+    goldReward: 12
+    primaryJobStat:
+      skill: "performance"
+      attribute: "cha"
+    effects:
+      attributes: { cha: 2.2, agi: 1.2 }
+      skills: { performance: 3.0 }
+      conditions: { exhaustion: 9, stress: 5, mood: 4 }
+    summary: "Warm crowd practice at The Amber Lantern with lute, song, or banter."
+
+  - id: core.activity_hearth_chores
+    name: "Hearth Cooking & Chores"
+    category: "training"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["domestic"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { dis: 1.2, vit: 0.6 }
+      skills: { domestic: 2.6, healing: 0.6 }
+      conditions: { exhaustion: 4, stress: -2, mood: 2 }
+    summary: "Tidy the pantry, bake rosemary bread, and keep the amber lamps trimmed."
+
+  - id: core.activity_stealth_practice
+    name: "Shadow Walk & Disguises"
+    category: "training"
+    slotEligibility: ["night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["stealth"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { agi: 1.4, int: 1.0 }
+      skills: { subterfuge: 2.6 }
+      conditions: { exhaustion: 5, stress: 3, mood: 0 }
+    summary: "Practice quiet footsteps, cloaked passes, and spotting watchful eyes."
+
+  - id: core.activity_courier_shift
+    name: "Emerald Reach Courier Shift"
+    category: "job"
+    slotEligibility: ["day"]
+    allowWeekends: true
+    hours: 4
+    tags: ["work", "outdoors", "physical"]
+    goldCost: 0
+    goldReward: 24
+    primaryJobStat:
+      skill: "survival"
+      attribute: "agi"
+    effects:
+      attributes: { agi: 1.2, vit: 1.0 }
+      skills: { survival: 1.8 }
+      conditions: { exhaustion: 10, stress: 5, mood: 1 }
+    summary: "Carry sealed guild satchels between timber hamlets and Bridge Market."
+
+  - id: core.activity_market_ledger
+    name: "Bridge Market Bookkeeping"
+    category: "job"
+    slotEligibility: ["day"]
+    allowWeekends: true
+    hours: 4
+    tags: ["work", "study", "social"]
+    goldCost: 0
+    goldReward: 26
+    primaryJobStat:
+      skill: "commerce"
+      attribute: "int"
+    effects:
+      attributes: { int: 1.0, cha: 0.8 }
+      skills: { commerce: 2.2, scholarship: 1.0 }
+      conditions: { exhaustion: 7, stress: 6, mood: 0 }
+    summary: "Audit stall tallies, spice tariffs, and merchant bills of lading."
+
+  - id: core.activity_apothecary_shift
+    name: "Apothecary Helper Shift"
+    category: "job"
+    slotEligibility: ["day"]
+    allowWeekends: false
+    hours: 4
+    tags: ["work", "alchemy"]
+    goldCost: 0
+    goldReward: 30
+    primaryJobStat:
+      skill: "alchemy"
+      attribute: "int"
+    effects:
+      attributes: { int: 1.0, arc: 0.6 }
+      skills: { alchemy: 1.8, healing: 1.6 }
+      conditions: { exhaustion: 8, stress: 5, mood: 2 }
+    summary: "Compound tonic vials and soothe minor cuts at the Leyspire clinic."
+
+  - id: core.activity_hearth_rest
+    name: "Hearth Nap & Rest"
+    category: "rest"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["rest"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      conditions: { exhaustion: -16, stress: -10, mood: 5, health: 4 }
+    summary: "Curl up beside the glowing hearth with a warm blanket and quiet tea."
+
+  - id: core.activity_bathhouse_soak
+    name: "Amber Bathhouse Soak"
+    category: "outing"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["rest", "bonding"]
+    luxury: true
+    goldCost: 8
+    goldReward: 0
+    effects:
+      conditions: { exhaustion: -18, stress: -16, mood: 9, health: 5 }
+      relationships: { trust: 1, affection: 2 }
+    summary: "Steam, cedar oils, and floating amber mana-lamps melt tension away."
+
+  - id: core.activity_evening_talk
+    name: "Evening Hearth Talk"
+    category: "bonding"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["bonding", "social"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      conditions: { stress: -6, mood: 6 }
+      relationships: { trust: 5, affection: 4, desire: 1 }
+    summary: "Unhurried conversation over cider, sharing hopes, stories, and quiet trust."
+
+  - id: core.activity_lamp_walk
+    name: "Walk Under the Amber Lamps"
+    category: "bonding"
+    slotEligibility: ["night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["bonding", "outdoors"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      conditions: { stress: -8, exhaustion: -2, mood: 7 }
+      relationships: { trust: 4, affection: 5, desire: 3 }
+    summary: "Stroll along the misty Concord Bridge watching river reflections glow."
+
+  - id: core.activity_intimate_evening
+    name: "Intimate Evening Together"
+    category: "intimate"
+    slotEligibility: ["night"]
+    allowWeekends: true
+    hours: 2
+    tags: ["intimate", "bonding"]
+    goldCost: 0
+    goldReward: 0
+    effects:
+      skills: { intimacy: 3.2 }
+      conditions: { stress: -14, exhaustion: 6, mood: 12 }
+      relationships: { trust: 3, affection: 6, desire: 6 }
+    summary: "Close, explicit consensual affection shared privately after trust is earned."
+
+  - id: core.activity_emerald_expedition
+    name: "Emerald Reach Survey"
+    category: "expedition"
+    slotEligibility: ["day"]
+    allowWeekends: true
+    hours: 8
+    tags: ["outdoors", "risky", "physical"]
+    goldCost: 5
+    goldReward: 0
+    effects:
+      attributes: { agi: 1.8, vit: 1.8 }
+      skills: { survival: 2.6 }
+      conditions: { exhaustion: 18, stress: 8, mood: 3 }
+    triggerSceneId: "core.scene_emerald_expedition"
+    summary: "Full-day frontier outing testing trail craft, relics, and teamwork."
+
+  - id: core.player_guild_commission
+    name: "Guild Mentor Commission"
+    category: "player_self"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["work"]
+    playerSelfOnly: true
+    goldCost: 0
+    goldReward: 38
+    primaryJobStat:
+      skill: "martial"
+      attribute: "cha"
+    effects:
+      renown: 1
+    summary: "Player takes a solo Guild contract while the Assistant or solo schedule covers the trainee."
+
+  - id: core.player_self_study
+    name: "Personal Mentor Study"
+    category: "player_self"
+    slotEligibility: ["day", "night"]
+    allowWeekends: true
+    hours: 4
+    tags: ["study"]
+    playerSelfOnly: true
+    goldCost: 0
+    goldReward: 0
+    effects:
+      attributes: { int: 1.5, dis: 1.2 }
+      skills: { scholarship: 2.0, spellcraft: 1.2 }
+      mentorship: 1.0
+    summary: "Sharpen your own attributes, skills, and mentoring technique."

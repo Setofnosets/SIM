@@ -1,0 +1,153 @@
+perks:
+  - id: perk.martial_mentor
+    name: "Martial Mentor"
+    branch: "martial"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises str/agi/martial caps by +5 and boosts physical training by +10%."
+    capBonuses:
+      str: 5
+      agi: 5
+      martial: 5
+    tagGainMultipliers:
+      physical: 1.10
+  - id: perk.expedition_lead
+    name: "Expedition Lead"
+    branch: "martial"
+    costSp: 2
+    requiresPerks: []
+    description: "Boosts vit/survival caps by +5 and improves outdoor/expedition gains."
+    capBonuses:
+      vit: 5
+      survival: 5
+    tagGainMultipliers:
+      outdoors: 1.10
+  - id: perk.forge_mastery
+    name: "Forge Mastery"
+    branch: "martial"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises crafting/str caps by +5 and boosts crafting training by +12%."
+    capBonuses:
+      crafting: 5
+      str: 5
+    tagGainMultipliers:
+      craft: 1.12
+  - id: perk.arcane_tutor
+    name: "Leycraft Tutor"
+    branch: "arcana"
+    costSp: 2
+    requiresPerks: []
+    description: "Unlocks Collegium seminars, raises arc/spellcraft/alchemy caps by +5, and boosts magic/alchemy."
+    capBonuses:
+      arc: 5
+      spellcraft: 5
+      alchemy: 5
+    tagGainMultipliers:
+      magic: 1.10
+      alchemy: 1.10
+  - id: perk.library_access
+    name: "Collegium Library Pass"
+    branch: "arcana"
+    costSp: 2
+    requiresPerks: []
+    description: "Unlocks Collegium seminar audits and boosts study/scholarship."
+    capBonuses:
+      int: 5
+      scholarship: 5
+    tagGainMultipliers:
+      study: 1.10
+  - id: perk.alchemical_license
+    name: "Apothecary License"
+    branch: "arcana"
+    costSp: 2
+    requiresPerks: []
+    description: "Unlocks official apothecary commissions and raises alchemy/healing caps."
+    capBonuses:
+      alchemy: 5
+      healing: 5
+    tagGainMultipliers:
+      alchemy: 1.12
+  - id: perk.stagecraft_coach
+    name: "Stagecraft Coach"
+    branch: "arts_commerce"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises cha/performance caps by +5 and unlocks grand stage work."
+    capBonuses:
+      cha: 5
+      performance: 5
+    tagGainMultipliers:
+      performance: 1.12
+  - id: perk.noble_etiquette
+    name: "Salon Etiquette"
+    branch: "arts_commerce"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises etiquette/cha caps by +5 and sharpens diplomatic presence."
+    capBonuses:
+      etiquette: 5
+      cha: 5
+    tagGainMultipliers:
+      etiquette: 1.12
+  - id: perk.social_network
+    name: "Lanternford Contacts"
+    branch: "arts_commerce"
+    costSp: 2
+    requiresPerks: []
+    description: "Increases job payouts by +10% and opens social networking bonuses."
+    jobPayMultiplier: 1.10
+    tagGainMultipliers:
+      social: 1.08
+  - id: perk.broker_charter
+    name: "Broker Charter"
+    branch: "arts_commerce"
+    costSp: 2
+    requiresPerks: []
+    description: "Boosts commerce cap by +5 and increases guild job payouts by +12%."
+    capBonuses:
+      commerce: 5
+    jobPayMultiplier: 1.12
+  - id: perk.steady_steward
+    name: "Steady Steward"
+    branch: "hearth"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises domestic/dis caps by +5 and improves household chores."
+    capBonuses:
+      domestic: 5
+      dis: 5
+    tagGainMultipliers:
+      domestic: 1.10
+  - id: perk.bedside_care
+    name: "Bedside Care"
+    branch: "hearth"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises healing/vit caps by +5 and improves recovery routines."
+    capBonuses:
+      healing: 5
+      vit: 5
+    tagGainMultipliers:
+      rest: 1.10
+  - id: perk.hearth_hospitality
+    name: "Hearth Hospitality"
+    branch: "bonds"
+    costSp: 2
+    requiresPerks: []
+    description: "Warm sanctuary atmosphere boosts bonding and rest gains."
+    capBonuses:
+      domestic: 5
+      cha: 5
+    tagGainMultipliers:
+      bonding: 1.12
+  - id: perk.intimacy_counsel
+    name: "Attuned Boundaries"
+    branch: "bonds"
+    costSp: 2
+    requiresPerks: []
+    description: "Raises intimacy cap by +10 and deepens consensual bonding."
+    capBonuses:
+      intimacy: 10
+    tagGainMultipliers:
+      intimate: 1.12

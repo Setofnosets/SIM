@@ -1,0 +1,37 @@
+traits:
+  - id: core.trait_patient_listener
+    name: "Patient Listener"
+    description: "Earns +1 bonus Trust whenever bonding builds safety."
+    kind: "positive"
+    trustGainBonus: 1
+  - id: core.trait_early_riser
+    name: "Early Riser"
+    description: "Steady morning routine boosts domestic chores slightly."
+    kind: "positive"
+    tagGainMultipliers:
+      domestic: 1.08
+  - id: core.trait_silver_tongued
+    name: "Silver-Tongued"
+    description: "Warm persuasion improves social and etiquette coaching."
+    kind: "positive"
+    tagGainMultipliers:
+      social: 1.10
+      etiquette: 1.08
+  - id: core.trait_iron_stomach
+    name: "Iron Stomach"
+    description: "Handles frontier rations and alchemical fumes effortlessly."
+    kind: "positive"
+    tagGainMultipliers:
+      alchemy: 1.08
+      outdoors: 1.05
+  - id: core.trait_night_owl
+    name: "Night Owl"
+    description: "Halves late-night sleep penalties when pushing past midnight."
+    kind: "positive"
+    nightExhaustionMult: 0.5
+  - id: core.trait_soft_hearted
+    name: "Soft-Hearted"
+    description: "Feels deeply for every traveler; grants +1 bonus Skill Point at creation."
+    kind: "quirk"
+    skillPointBonus: 1
+    trustGainBonus: 0.5

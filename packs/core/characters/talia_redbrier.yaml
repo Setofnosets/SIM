@@ -1,0 +1,110 @@
+id: core.talia_redbrier
+name: "Talia Redbrier"
+shortName: "Talia"
+species: "wolfkin"
+pronouns:
+  subject: "she"
+  object: "her"
+  possessive: "her"
+  reflexive: "herself"
+  pluralVerb: false
+tagline: "Bright Emerald Reach wolfkin courier chasing a Guild Silver-Rank Pathfinder badge."
+unlock:
+  minRenown: 0
+  requiresWarningAck: []
+contentWarnings:
+  - "slice-of-life"
+  - "adventure"
+  - "adult-consensual"
+romancePreference: "monogamous_or_trusted_poly"
+startingStats:
+  attributes:
+    str: 30
+    agi: 42
+    vit: 38
+    int: 26
+    arc: 16
+    cha: 34
+    dis: 30
+  skills:
+    martial: 22
+    spellcraft: 6
+    alchemy: 10
+    crafting: 18
+    survival: 38
+    subterfuge: 18
+    scholarship: 12
+    etiquette: 14
+    performance: 16
+    commerce: 18
+    domestic: 24
+    healing: 14
+    intimacy: 12
+  conditions:
+    health: 96
+    exhaustion: 10
+    stress: 12
+    mood: 74
+  relationships:
+    trust: 30
+    affection: 24
+    desire: 14
+baseCaps:
+  default: 105
+  agi: 135
+  vit: 130
+  survival: 135
+  martial: 125
+customStats:
+  - id: wanderlust
+    label: "Trail Fever"
+    min: 0
+    max: 100
+    initial: 30
+    displayColor: "#f59e0b"
+    invertBarMeaning: true
+    description: "Rises when kept indoors all day; eases with runs, courier shifts, and outdoor walks."
+    thresholds:
+      - at: 60
+        label: "Fidgety"
+      - at: 75
+        label: "Restless"
+tagAffinities:
+  physical: 28
+  outdoors: 34
+  work: 20
+  bonding: 22
+  rest: 12
+  craft: 10
+  social: 14
+  intimate: 10
+  study: -18
+  etiquette: -20
+  magic: -8
+consentProfile:
+  minIntimateTrust: 55
+  minIntimateDesire: 35
+  willingnessHook: "scripts/talia_hooks.js#onActivityWillingness"
+  respectRefusalTrustBonus: 1
+graduation:
+  minDay: 45
+  softDeadlineDay: 360
+  milestones:
+    - id: "talia.silver_trial_passed"
+      label: "Pass the Guild Silver Courier Trial"
+introSceneId: "core.scene_talia_intro"
+portraits:
+  default: "assets/portraits/talia/neutral.webp"
+  expressions:
+    neutral: "assets/portraits/talia/neutral.webp"
+    smiling: "assets/portraits/talia/smiling.webp"
+    warm: "assets/portraits/talia/warm.webp"
+    blush: "assets/portraits/talia/blush.webp"
+    tired: "assets/portraits/talia/tired.webp"
+hooks:
+  onActivityWillingness: "scripts/talia_hooks.js#onActivityWillingness"
+  onCustomStatTick: "scripts/talia_hooks.js#onCustomStatTick"
+  onActivityComplete: "scripts/talia_hooks.js#onActivityComplete"
+endings:
+  - "core.talia_pathfinder_legend"
+  - "core.talia_hearth_partner"

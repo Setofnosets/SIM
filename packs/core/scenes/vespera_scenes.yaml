@@ -1,0 +1,166 @@
+scenes:
+  - id: core.scene_vespera_intro
+    title: "Spectacles & Brass Vials"
+    start: "intro"
+    nodes:
+      intro:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "flirty"
+        sfx: "tea_pour"
+        text: |
+          **Vespera Ashbloom** sets two neatly labeled crates of amber glassware on the Hearth table and tips her spectacles.
+          "Collegium boards get skittish whenever someone with horns applies for an apothecary charter, {{player.name}}. Care to help me win them over—with impeccable science and slightly less impeccable charm?"
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_vespera_mana_craving
+    title: "A Warm Amber Flush"
+    start: "intro"
+    nodes:
+      intro:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "blush"
+        text: |
+          After days of volatile distillations, Vess fans herself beside the hearth, tail curling sheepishly.
+          "My Vessel's humming louder than a bridge lamp," she admits with honest warmth. "Totally harmless—just distracting. Mind helping me unwind?"
+        next: "choice"
+      choice:
+        type: "choice"
+        prompt: "How do you help Vess unwind?"
+        options:
+          - label: "Brew refined ley-tonic tea and sit together quietly."
+            hint: "Safe comfort; lowers Mana Craving"
+            next: "tea_relief"
+          - label: "Draw a steaming cedar bath in the Hearth Bathhouse."
+            hint: "Deep stress relief & civic poise"
+            next: "bath_relief"
+          - label: "Offer warm, consensual closeness tonight (requires Trust >= 45)."
+            when:
+              relationship:
+                axis: "trust"
+                gte: 45
+            hint: "Adult romantic bonding"
+            next: "intimate_relief"
+      tea_relief:
+        type: "effect"
+        deltas:
+          customStats: { mana_hunger: -30 }
+          conditions: { stress: -10, mood: 8 }
+          relationships: { trust: 5, affection: 3 }
+          flags: { set: ["vespera.mana_flush_seen"] }
+        next: "end_tea"
+      bath_relief:
+        type: "effect"
+        deltas:
+          customStats: { mana_hunger: -35 }
+          conditions: { exhaustion: -14, stress: -14, mood: 10 }
+          relationships: { trust: 4, affection: 4 }
+          flags: { set: ["vespera.mana_flush_seen"] }
+        next: "end_tea"
+      intimate_relief:
+        type: "effect"
+        deltas:
+          customStats: { mana_hunger: -50 }
+          skills: { intimacy: 3 }
+          conditions: { stress: -16, mood: 14 }
+          relationships: { trust: 5, affection: 6, desire: 8 }
+          flags: { set: ["vespera.mana_flush_seen"] }
+        next: "end_close"
+      end_tea:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "warm"
+        text: "Her horns cool and her shoulders drop gratefully. 'You always make respecting a boundary feel easy, {{player.name}}.'"
+        next: "done"
+      end_close:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "flirty"
+        text: "Hours later, under gentle amber lamplight, Vess laughs softly into your shoulder—steady, glowing, and deeply content."
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_vespera_charter_review
+    title: "The Collegium Charter Board"
+    start: "intro"
+    nodes:
+      intro:
+        type: "narrative"
+        speaker: "Collegium Archon"
+        portrait: "thoughtful"
+        text: "Three brass-robed examiners inspect Vess's tonic proofs and cross-species safety ledgers beneath the Leyspire dome."
+        next: "check"
+      check:
+        type: "skill_check"
+        check:
+          actor: "trainee"
+          attributes: { int: 0.4, cha: 0.35 }
+          skills: { alchemy: 0.7, etiquette: 0.35 }
+          difficulty: 65
+          allowPartial: true
+          assistantHelps: true
+        outcomes:
+          critical_success: "pass"
+          success: "pass"
+          partial: "pass"
+          failure: "defer"
+      pass:
+        type: "effect"
+        deltas:
+          milestones: ["vespera.charter_approved"]
+          flags: { set: ["vespera.charter_approved"] }
+          customStats: { civic_standing: 20 }
+          renown: 8
+        next: "out_pass"
+      defer:
+        type: "effect"
+        deltas:
+          conditions: { stress: 10 }
+        next: "out_defer"
+      out_pass:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "smiling"
+        sfx: "success_bell"
+        text: "The wax seal lands solidly on her charter. Vess adjusts her spectacles and grins brightly: 'Lanternford's first Horned Apothecary, officially licensed!'"
+        next: "done"
+      out_defer:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "thoughtful"
+        text: "'Deferred by one review cycle—not rejected,' she notes briskly. 'We'll polish the safety data and sweep them off their feet next time.'"
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_vespera_ending_luminary
+    title: "Chartered Apothecary Luminary"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        speaker: "Narrator"
+        portrait: "smiling"
+        text: |
+          **{{trainee.name}}**'s tonic shop beneath the glowing Bridge Market arch becomes a joyful landmark where humans, monster-folk, and scholars share Remedies and lively debate—with **{{sanctuary.name}}** named forever as her proud sponsor.
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_vespera_ending_conspirator
+    title: "Velvet & Glass Co-Conspirator"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        speaker: "Vespera Ashbloom"
+        portrait: "flirty"
+        text: |
+          "Here's to brilliant science, warm beds, and trusting people who actually earn it," **{{trainee.name}}** murmurs, clinking amber glasses beside {{player.name}}. Her playful spark brightens the Hearth for years to come.
+        next: "done"
+      done:
+        type: "end_scene"

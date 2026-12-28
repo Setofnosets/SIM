@@ -1,0 +1,79 @@
+origins:
+  - id: core.origin_retired_silver
+    name: "Retired Silver Adventurer"
+    description: "Scarred veteran who traded bounty hunting for mentoring newcomers."
+    startingGold: 180
+    startingRenown: 15
+    startingPerks:
+      - "perk.martial_mentor"
+      - "perk.expedition_lead"
+    statOffsets:
+      str: 18
+      vit: 16
+      martial: 22
+      survival: 18
+  - id: core.origin_collegium_scholar
+    name: "Disenchanted Collegium Scholar"
+    description: "Left rigid academy politics to teach practical Leycraft with warmth."
+    startingGold: 140
+    startingRenown: 12
+    startingPerks:
+      - "perk.arcane_tutor"
+      - "perk.library_access"
+    statOffsets:
+      int: 20
+      arc: 18
+      spellcraft: 22
+      scholarship: 20
+  - id: core.origin_troupe_maestro
+    name: "Traveling Troupe Maestro"
+    description: "Former festival impresario who knows every innkeeper from the Reach to Crownlands."
+    startingGold: 160
+    startingRenown: 15
+    startingPerks:
+      - "perk.stagecraft_coach"
+      - "perk.social_network"
+    statOffsets:
+      cha: 20
+      agi: 14
+      performance: 22
+      etiquette: 18
+  - id: core.origin_frontier_apothecary
+    name: "Frontier Apothecary"
+    description: "Managed a wartime clinic along the border; skilled in poultices and calm hands."
+    startingGold: 150
+    startingRenown: 10
+    startingPerks:
+      - "perk.alchemical_license"
+      - "perk.bedside_care"
+    statOffsets:
+      int: 16
+      vit: 14
+      alchemy: 20
+      healing: 22
+  - id: core.origin_guild_quartermaster
+    name: "Ex-Guild Quartermaster"
+    description: "Knows contracts, supply routes, and how to turn a leaky cottage into a profitable estate."
+    startingGold: 240
+    startingRenown: 14
+    startingPerks:
+      - "perk.broker_charter"
+      - "perk.steady_steward"
+    statOffsets:
+      int: 16
+      dis: 18
+      commerce: 22
+      domestic: 16
+  - id: core.origin_wayward_hearthkeeper
+    name: "Wayward Hearthkeeper"
+    description: "Ran a quiet roadside bathhouse and safe haven; deeply attuned to comfort, boundaries, and trust."
+    startingGold: 170
+    startingRenown: 10
+    startingPerks:
+      - "perk.hearth_hospitality"
+      - "perk.intimacy_counsel"
+    statOffsets:
+      cha: 16
+      dis: 16
+      domestic: 18
+      intimacy: 20

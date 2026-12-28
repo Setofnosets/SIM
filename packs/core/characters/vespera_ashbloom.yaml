@@ -1,0 +1,122 @@
+id: core.vespera_ashbloom
+name: "Vespera Ashbloom"
+shortName: "Vess"
+species: "demonkin"
+pronouns:
+  subject: "she"
+  object: "her"
+  possessive: "her"
+  reflexive: "herself"
+  pluralVerb: false
+tagline: "Witty Vespera alchemist-scholar working toward a Collegium Charter tonic shop."
+unlock:
+  minRenown: 15
+  requiresWarningAck:
+    - "adult-forward"
+contentWarnings:
+  - "adult-forward"
+  - "adult-consensual"
+  - "mild-prejudice"
+romancePreference: "poly_friendly"
+startingStats:
+  attributes:
+    str: 18
+    agi: 28
+    vit: 26
+    int: 46
+    arc: 44
+    cha: 42
+    dis: 30
+  skills:
+    martial: 8
+    spellcraft: 34
+    alchemy: 40
+    crafting: 16
+    survival: 14
+    subterfuge: 22
+    scholarship: 36
+    etiquette: 28
+    performance: 24
+    commerce: 26
+    domestic: 12
+    healing: 26
+    intimacy: 36
+  conditions:
+    health: 92
+    exhaustion: 14
+    stress: 18
+    mood: 68
+  relationships:
+    trust: 26
+    affection: 22
+    desire: 28
+baseCaps:
+  default: 105
+  int: 135
+  arc: 135
+  cha: 130
+  alchemy: 135
+  spellcraft: 130
+  intimacy: 135
+customStats:
+  - id: mana_hunger
+    label: "Mana Craving"
+    min: 0
+    max: 100
+    initial: 35
+    displayColor: "#ec4899"
+    invertBarMeaning: true
+    description: "Natural Vespera resonance craving. Eased safely by ley-tonics, baths, or consensual intimacy."
+    thresholds:
+      - at: 60
+        label: "Distracted"
+      - at: 80
+        label: "Mana Flush"
+  - id: civic_standing
+    label: "Guild Acceptance"
+    min: 0
+    max: 100
+    initial: 35
+    displayColor: "#14b8a6"
+    description: "Collegium goodwill toward Vess's tonic-shop Charter Review."
+    thresholds:
+      - at: 65
+        label: "Charter Ready"
+tagAffinities:
+  alchemy: 34
+  magic: 30
+  study: 24
+  social: 18
+  etiquette: 10
+  bonding: 18
+  intimate: 26
+  rest: 14
+  physical: -20
+  domestic: -12
+consentProfile:
+  minIntimateTrust: 45
+  minIntimateDesire: 30
+  willingnessHook: "scripts/vespera_hooks.js#onActivityWillingness"
+  respectRefusalTrustBonus: 1
+graduation:
+  minDay: 60
+  softDeadlineDay: 360
+  milestones:
+    - id: "vespera.charter_approved"
+      label: "Pass the Collegium Charter Review"
+introSceneId: "core.scene_vespera_intro"
+portraits:
+  default: "assets/portraits/vespera/neutral.webp"
+  expressions:
+    neutral: "assets/portraits/vespera/neutral.webp"
+    flirty: "assets/portraits/vespera/flirty.webp"
+    warm: "assets/portraits/vespera/warm.webp"
+    blush: "assets/portraits/vespera/blush.webp"
+    thoughtful: "assets/portraits/vespera/thoughtful.webp"
+hooks:
+  onActivityWillingness: "scripts/vespera_hooks.js#onActivityWillingness"
+  onActivityComplete: "scripts/vespera_hooks.js#onActivityComplete"
+  onCustomStatTick: "scripts/vespera_hooks.js#onCustomStatTick"
+endings:
+  - "core.vespera_charter_luminary"
+  - "core.vespera_velvet_conspirator"

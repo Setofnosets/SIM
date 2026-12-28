@@ -1,0 +1,301 @@
+endings:
+  # ---------- Talia Redbrier Unique Endings (>= 100) ----------
+  - id: core.talia_pathfinder_legend
+    title: "Golden-Road Pathfinder"
+    priority: 120
+    endingGroup: "graduation"
+    tier: "unique_best"
+    characterOnly: "core.talia_redbrier"
+    conditions:
+      allOf:
+        - flag: "talia.silver_trial_passed"
+        - stat: { id: survival, gte: 55 }
+        - stat: { id: agi, gte: 50 }
+    scene: "core.scene_talia_ending_pathfinder"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+      wageOverrideGold: 8
+
+  - id: core.talia_hearth_partner
+    title: "Lanternford Hearth Partner & Captain"
+    priority: 115
+    endingGroup: "graduation"
+    tier: "unique_best"
+    characterOnly: "core.talia_redbrier"
+    conditions:
+      allOf:
+        - relationship: { axis: affection, gte: 70 }
+        - relationship: { axis: trust, gte: 65 }
+    scene: "core.scene_talia_ending_partner"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: true
+      wageOverrideGold: 0
+
+  # ---------- Vespera Ashbloom Unique Endings (>= 100) ----------
+  - id: core.vespera_charter_luminary
+    title: "Chartered Apothecary Luminary"
+    priority: 120
+    endingGroup: "graduation"
+    tier: "unique_best"
+    characterOnly: "core.vespera_ashbloom"
+    conditions:
+      allOf:
+        - flag: "vespera.charter_approved"
+        - customStat: { id: civic_standing, gte: 65 }
+        - stat: { id: alchemy, gte: 60 }
+    scene: "core.scene_vespera_ending_luminary"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+      wageOverrideGold: 8
+
+  - id: core.vespera_velvet_conspirator
+    title: "Velvet & Glass Co-Conspirator"
+    priority: 115
+    endingGroup: "graduation"
+    tier: "unique_best"
+    characterOnly: "core.vespera_ashbloom"
+    conditions:
+      allOf:
+        - relationship: { axis: affection, gte: 65 }
+        - relationship: { axis: trust, gte: 60 }
+        - relationship: { axis: desire, gte: 50 }
+    scene: "core.scene_vespera_ending_conspirator"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: true
+      wageOverrideGold: 0
+
+  # ---------- Seren Vale Unique Endings (>= 100) ----------
+  - id: core.seren_unbroken_dawn
+    title: "Unbroken Dawn"
+    priority: 125
+    endingGroup: "graduation"
+    tier: "unique_best"
+    characterOnly: "core.seren_vale"
+    conditions:
+      allOf:
+        - flag: "seren.freedom_resolved"
+        - flag: "seren.drell_indicted"
+        - customStat: { id: guard, lte: 25 }
+        - relationship: { axis: trust, gte: 75 }
+    scene: "core.scene_seren_ending_dawn"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+      unlockPortrait: "assets/cgs/seren_dawn.webp"
+
+  - id: core.seren_archivist_love
+    title: "Lanternford Archivist & Devoted Partner"
+    priority: 120
+    endingGroup: "graduation"
+    tier: "unique_best"
+    characterOnly: "core.seren_vale"
+    conditions:
+      allOf:
+        - flag: "seren.freedom_resolved"
+        - customStat: { id: guard, lte: 25 }
+        - relationship: { axis: trust, gte: 75 }
+        - relationship: { axis: affection, gte: 75 }
+    scene: "core.scene_seren_ending_love"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: true
+      wageOverrideGold: 0
+
+  - id: core.seren_blade_chains
+    title: "Blade Against the Chains"
+    priority: 112
+    endingGroup: "graduation"
+    tier: "unique_good"
+    characterOnly: "core.seren_vale"
+    conditions:
+      allOf:
+        - flag: "seren.freedom_resolved"
+        - flag: "seren.drell_confronted"
+    scene: "core.scene_seren_ending_chains"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+
+  - id: core.seren_new_name
+    title: "New Name Beyond the Fog"
+    priority: 108
+    endingGroup: "graduation"
+    tier: "unique_good"
+    characterOnly: "core.seren_vale"
+    conditions:
+      allOf:
+        - flag: "seren.freedom_resolved"
+        - flag: "seren.relocated"
+    scene: "core.scene_seren_ending_new_name"
+    postRun:
+      npcStatus: "relocated"
+      romanceActive: false
+
+  - id: core.seren_fled_alone
+    title: "Shadow Over the Bridge"
+    priority: 105
+    endingGroup: "crisis_only"
+    tier: "bad_ending"
+    characterOnly: "core.seren_vale"
+    conditions:
+      customStat: { id: pursuit_heat, gte: 100 }
+    scene: "core.scene_seren_ending_fled"
+    postRun:
+      npcStatus: "departed"
+      romanceActive: false
+
+  # ---------- Generic Crisis Bad Ending ----------
+  - id: core.ending_burnout_departure
+    title: "Burnout & Quiet Departure"
+    priority: 45
+    endingGroup: "crisis_only"
+    tier: "bad_ending"
+    conditions:
+      condition: { id: stress, gte: 90 }
+    scene: "core.scene_ending_burnout"
+    postRun:
+      npcStatus: "departed"
+      romanceActive: false
+
+  # ---------- Generic Fallback Endings (1-49) ----------
+  - id: core.ending_devoted_partner
+    title: "Devoted Partner at the Hearth"
+    priority: 48
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      allOf:
+        - relationship: { axis: affection, gte: 75 }
+        - relationship: { axis: trust, gte: 65 }
+    scene: "core.scene_ending_partner"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: true
+      wageOverrideGold: 0
+
+  - id: core.ending_loyal_assistant
+    title: "Loyal Sanctuary Assistant"
+    priority: 42
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      allOf:
+        - relationship: { axis: trust, gte: 65 }
+        - totalStatsGte: 360
+    scene: "core.scene_ending_assistant"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+      wageOverrideGold: 0
+
+  - id: core.ending_warrior
+    title: "Vanguard Adventurer"
+    priority: 30
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: martial, gte: 45 }
+    scene: "core.scene_ending_warrior"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+
+  - id: core.ending_mage
+    title: "Licensed Leycraft Mage"
+    priority: 29
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: spellcraft, gte: 45 }
+    scene: "core.scene_ending_mage"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+
+  - id: core.ending_artisan
+    title: "Guild Artisan"
+    priority: 28
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: crafting, gte: 45 }
+    scene: "core.scene_ending_artisan"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+
+  - id: core.ending_entertainer
+    title: "Lanternford Troubadour"
+    priority: 27
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: performance, gte: 45 }
+    scene: "core.scene_ending_entertainer"
+    postRun:
+      npcStatus: "visiting"
+      romanceActive: false
+
+  - id: core.ending_merchant
+    title: "Bridge Market Broker"
+    priority: 26
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: commerce, gte: 45 }
+    scene: "core.scene_ending_merchant"
+    postRun:
+      npcStatus: "visiting"
+      romanceActive: false
+
+  - id: core.ending_healer
+    title: "Hearthside Herbalist"
+    priority: 25
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: healing, gte: 45 }
+    scene: "core.scene_ending_healer"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+
+  - id: core.ending_steward
+    title: "Trusted Steward"
+    priority: 24
+    endingGroup: "graduation"
+    tier: "generic_good"
+    conditions:
+      stat: { id: domestic, gte: 45 }
+    scene: "core.scene_ending_steward"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false
+
+  - id: core.ending_wanderer
+    title: "Free Horizon Wanderer"
+    priority: 15
+    endingGroup: "graduation"
+    tier: "neutral"
+    conditions:
+      stat: { id: survival, gte: 30 }
+    scene: "core.scene_ending_wanderer"
+    postRun:
+      npcStatus: "visiting"
+      romanceActive: false
+
+  # ---------- Guaranteed Safe Fallback (0) ----------
+  - id: core.ending_quiet_fresh_start
+    title: "A Quiet Fresh Start"
+    priority: 0
+    endingGroup: "any"
+    tier: "neutral"
+    conditions: {}
+    scene: "core.scene_ending_quiet_fresh_start"
+    postRun:
+      npcStatus: "assistant_available"
+      romanceActive: false

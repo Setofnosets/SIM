@@ -1,0 +1,101 @@
+skills:
+  - id: martial
+    name: "Martial"
+    description: "Yard sparring, guard duty, arena trials, and weapon footwork."
+    parentAttributes:
+      primary: ["str"]
+      secondary: ["agi"]
+    capGroup: "training_yard"
+    defaultCap: 100
+  - id: spellcraft
+    name: "Spellcraft"
+    description: "Ley-channeling, wards, and disciplined Tier-2 spell shaping."
+    parentAttributes:
+      primary: ["arc"]
+      secondary: ["int"]
+    capGroup: "library"
+    defaultCap: 100
+  - id: alchemy
+    name: "Alchemy"
+    description: "Potions, crystal reagents, tonics, and volatile stabilization."
+    parentAttributes:
+      primary: ["int"]
+      secondary: ["arc"]
+    capGroup: "workshop"
+    defaultCap: 100
+  - id: crafting
+    name: "Crafting"
+    description: "Smithing, leatherwork, woodworking, and guild commissions."
+    parentAttributes:
+      primary: ["str", "vit"]
+      secondary: ["int"]
+    capGroup: "workshop"
+    defaultCap: 100
+  - id: survival
+    name: "Survival"
+    description: "Courier trail craft, foraging, weather reading, and expeditions."
+    parentAttributes:
+      primary: ["vit"]
+      secondary: ["agi"]
+    capGroup: "training_yard"
+    defaultCap: 100
+  - id: subterfuge
+    name: "Subterfuge"
+    description: "Disguises, lockcraft, covering tracks, and discreet evasion."
+    parentAttributes:
+      primary: ["agi"]
+      secondary: ["int"]
+    defaultCap: 100
+  - id: scholarship
+    name: "Scholarship"
+    description: "History, law, Charter briefs, and Collegium research."
+    parentAttributes:
+      primary: ["int"]
+      secondary: ["dis"]
+    capGroup: "library"
+    defaultCap: 100
+  - id: etiquette
+    name: "Etiquette"
+    description: "Tea hosting, noble salons, diplomacy, and civic polish."
+    parentAttributes:
+      primary: ["cha"]
+      secondary: ["dis"]
+    capGroup: "parlor"
+    defaultCap: 100
+  - id: performance
+    name: "Performance"
+    description: "Music, storytelling, stage grace, and tavern crowds."
+    parentAttributes:
+      primary: ["cha"]
+      secondary: ["agi"]
+    capGroup: "parlor"
+    defaultCap: 100
+  - id: commerce
+    name: "Commerce"
+    description: "Bookkeeping, Bridge Market bargaining, and trade contracts."
+    parentAttributes:
+      primary: ["int"]
+      secondary: ["cha"]
+    defaultCap: 100
+  - id: domestic
+    name: "Domestic"
+    description: "Hearth cooking, pantry care, hospitality, and home stewardship."
+    parentAttributes:
+      primary: ["dis"]
+      secondary: ["vit"]
+    defaultCap: 100
+  - id: healing
+    name: "Healing"
+    description: "Poultices, triage, bedside care, and restorative herbalism."
+    parentAttributes:
+      primary: ["int", "arc"]
+      secondary: ["vit"]
+    capGroup: "workshop"
+    defaultCap: 100
+  - id: intimacy
+    name: "Intimacy"
+    description: "Attunement, affection expression, trustful comfort, and sensual closeness."
+    parentAttributes:
+      primary: ["cha"]
+      secondary: ["vit"]
+    defaultCap: 100

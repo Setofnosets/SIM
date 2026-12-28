@@ -1,0 +1,76 @@
+items:
+  - id: core.item_rosemary_tea
+    name: "Warm Rosemary & Honey Tea"
+    category: "gift"
+    priceGold: 18
+    tags: ["domestic", "rest", "comfort"]
+    effects:
+      conditions:
+        stress: -14
+        exhaustion: -8
+        mood: 10
+      relationships:
+        trust: 4
+        affection: 3
+    description: "A steaming ceramic pot steeped gently—favored on rainy evenings."
+  - id: core.item_mana_tonic
+    name: "Amber Ley-Tonic"
+    category: "reagent"
+    priceGold: 28
+    tags: ["alchemy", "magic"]
+    effects:
+      attributes:
+        arc: 1
+      conditions:
+        stress: -10
+        exhaustion: -6
+      customStats:
+        mana_hunger: -28
+    description: "Soothing crystal-infused draught favored by Vespera scholars."
+  - id: core.item_courier_boots
+    name: "Oiled Trail Boots"
+    category: "gear"
+    priceGold: 45
+    tags: ["outdoors", "physical"]
+    effects:
+      attributes:
+        agi: 2
+      skills:
+        survival: 2
+      relationships:
+        affection: 4
+    description: "Stitched Emerald Reach leather with springy soles built for miles."
+  - id: core.item_ink_ledger
+    name: "Bound Brass-Clasp Ledger"
+    category: "gift"
+    priceGold: 32
+    tags: ["study", "domestic"]
+    effects:
+      skills:
+        scholarship: 2
+        commerce: 2
+      relationships:
+        trust: 5
+    description: "Crisp cream parchment and a tidy lock—ideal for careful recordkeepers."
+  - id: core.item_silk_ribbon
+    name: "Lantern-Gold Silk Ribbon"
+    category: "gift"
+    priceGold: 26
+    tags: ["social", "bonding"]
+    effects:
+      conditions:
+        mood: 8
+      relationships:
+        affection: 6
+        desire: 4
+    description: "A warm saffron ribbon woven beneath the Great Concord Bridge."
+  - id: core.item_herb_poultice
+    name: "Glassfen Mint Poultice"
+    category: "reagent"
+    priceGold: 22
+    tags: ["healing", "rest"]
+    effects:
+      conditions:
+        health: 22
+        exhaustion: -10
+    description: "Cool aromatic compress that eases bruises and muscle soreness."

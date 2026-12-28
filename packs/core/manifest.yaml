@@ -1,0 +1,52 @@
+id: core
+name: "Hearth & Horizon — Core Showcase Pack"
+version: "1.0.0"
+apiVersion: "1"
+author: "Hearth & Horizon Team"
+description: "Core rules, Lanternford definitions, starter hired assistants, generic endings, and the 3-character showcase cast (Talia, Vespera, Seren)."
+packType: core
+license: "MIT"
+dependencies: []
+overrides: []
+contentWarnings:
+  - "slice-of-life"
+  - "adventure"
+  - "adult-consensual"
+  - "adult-forward"
+  - "mild-prejudice"
+  - "cw:past-slavery"
+  - "cw:pursuit-violence"
+contentRating: "adult"
+entryPoints:
+  tuning: "tuning.yaml"
+  skills:
+    - "definitions/skills.yaml"
+  races:
+    - "definitions/races.yaml"
+  origins:
+    - "definitions/origins.yaml"
+  traits:
+    - "definitions/traits.yaml"
+  perks:
+    - "definitions/perks.yaml"
+  activities:
+    - "definitions/activities.yaml"
+  items:
+    - "definitions/items.yaml"
+  assistants:
+    - "definitions/assistants.yaml"
+  characters:
+    - "characters/talia_redbrier.yaml"
+    - "characters/vespera_ashbloom.yaml"
+    - "characters/seren_vale.yaml"
+  endings:
+    - "definitions/endings.yaml"
+  scenes:
+    - "scenes/talia_scenes.yaml"
+    - "scenes/vespera_scenes.yaml"
+    - "scenes/seren_scenes.yaml"
+    - "scenes/generic_endings.yaml"
+  scripts:
+    - "scripts/talia_hooks.js"
+    - "scripts/vespera_hooks.js"
+    - "scripts/seren_hooks.js"

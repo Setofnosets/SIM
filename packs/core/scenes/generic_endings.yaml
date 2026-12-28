@@ -1,0 +1,194 @@
+scenes:
+  - id: core.scene_emerald_expedition
+    title: "Waystone Clearing in the Emerald Reach"
+    start: "intro"
+    nodes:
+      intro:
+        type: "narrative"
+        speaker: "Narrator"
+        portrait: "neutral"
+        text: "Mossy amber waystones hum gently in a quiet timber clearing, hiding a satchel of bright Glassfen reagent crystals beneath tangled ferns."
+        next: "choice"
+      choice:
+        type: "choice"
+        prompt: "How do you investigate the waystone?"
+        options:
+          - label: "Survey the trail safely and collect the crystals."
+            hint: "Survival / Agility check"
+            next: "survey_check"
+          - label: "Take a quiet picnic lunch beside the mossy stream instead."
+            hint: "Low stress, boosts Mood & Trust"
+            next: "picnic"
+      survey_check:
+        type: "skill_check"
+        check:
+          actor: "trainee"
+          attributes: { agi: 0.35, vit: 0.35 }
+          skills: { survival: 0.80 }
+          difficulty: 45
+          allowPartial: true
+          assistantHelps: true
+        outcomes:
+          critical_success: "loot_big"
+          success: "loot_ok"
+          partial: "loot_ok"
+          failure: "loot_slip"
+      loot_big:
+        type: "effect"
+        deltas:
+          gold: 55
+          renown: 2
+          relationships: { trust: 3 }
+        next: "end_good"
+      loot_ok:
+        type: "effect"
+        deltas:
+          gold: 30
+          renown: 1
+        next: "end_good"
+      loot_slip:
+        type: "effect"
+        deltas:
+          conditions: { exhaustion: 8, stress: 5 }
+        next: "end_slip"
+      picnic:
+        type: "effect"
+        deltas:
+          conditions: { exhaustion: -10, stress: -10, mood: 10 }
+          relationships: { trust: 4, affection: 4 }
+        next: "end_good"
+      end_good:
+        type: "narrative"
+        speaker: "Narrator"
+        portrait: "smiling"
+        sfx: "coin_chime"
+        text: "You return to **{{sanctuary.name}}** before dusk with boots dusted in pine needles and warm smiles beneath the lantern light."
+        next: "done"
+      end_slip:
+        type: "narrative"
+        speaker: "Narrator"
+        portrait: "tired"
+        text: "A stubborn bramble thicket slowed the trip, but you made it home safe with fresh frontier experience."
+        next: "done"
+      done:
+        type: "end_scene"
+
+  - id: core.scene_ending_warrior
+    title: "Vanguard Adventurer"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** earns a respected Guild vanguard crest and patrols Lanternford's frontier roads with steady confidence."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_mage
+    title: "Licensed Leycraft Mage"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** accepts a steady posting tending amber ley-spires and teaching Tier-2 wardcraft across the Reach."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_artisan
+    title: "Guild Artisan"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** opens a bright workshop near Forge Row, turning sturdy craftsmanship into a thriving livelihood."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_entertainer
+    title: "Lanternford Troubadour"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** fills The Amber Lantern every weekend with songs carried clear across the arched Concord Bridge."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_merchant
+    title: "Bridge Market Broker"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** negotiates honest river-trade charters across Bridge Market and keeps the Hearth well stocked."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_healer
+    title: "Hearthside Herbalist"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** tends lanterns and soothing poultices across Upper Terrace, welcomed warmly at every door."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_steward
+    title: "Trusted Steward"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** turns hospitality and calm organization into a coveted career guiding Lanternford guildhouses."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_partner
+    title: "Devoted Partner at the Hearth"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** decides the finest place on Calderis is right beside {{player.name}} at **{{sanctuary.name}}**."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_assistant
+    title: "Loyal Sanctuary Assistant"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** stays on at **{{sanctuary.name}}** to help guide the next wave of travelers seeking a fresh start."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_wanderer
+    title: "Free Horizon Wanderer"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "**{{trainee.name}}** sets out down the Suncrest highway with a light pack and bright promise to visit every season."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_burnout
+    title: "Burnout & Quiet Departure"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "Exhausted from relentless schedules, **{{trainee.name}}** leaves gently to catch {{possessive trainee}} breath elsewhere. A quiet reminder to balance horizon and hearth."
+        next: "done"
+      done: { type: "end_scene" }
+
+  - id: core.scene_ending_quiet_fresh_start
+    title: "A Quiet Fresh Start"
+    start: "main"
+    nodes:
+      main:
+        type: "narrative"
+        text: "Rested and steadier than the day {{pronoun trainee \"they\"}} arrived, **{{trainee.name}}** steps warmly into Lanternford's bustling streets ready for whatever comes next."
+        next: "done"
+      done: { type: "end_scene" }

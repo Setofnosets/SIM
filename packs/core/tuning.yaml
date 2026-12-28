@@ -1,0 +1,20 @@
+startYearPC: 22
+daysPerMonth: 30
+monthsPerSeason: 3
+seasonsPerYear: 4
+dayHours: 12
+nightHours: 4
+hardMaxCap: 200
+defaultBaseCap: 100
+baseWeeklyUpkeepGold: 18
+kitchenUpkeepByTier: [18, 14, 11, 8]
+upgradeCosts: [150, 380, 800]
+defaultMinIntimateTrust: 60
+defaultMinIntimateDesire: 35
+skillCheckSteepness: 0.085
+exhaustionWarningThreshold: 80
+exhaustionCollapseThreshold: 95
+stressWarningThreshold: 80
+stressBurnoutThreshold: 95
+healthWarningThreshold: 25
+healthEmergencyThreshold: 10
