@@ -8,12 +8,14 @@ import {
   commitGraduation,
   createEmptyChronicle,
   createNewWorld,
+  createSaveEnvelope,
   evaluateEnding,
   evaluateWillingness,
   isActivityUnlocked,
   purchaseSanctuaryUpgrade,
   resolveAssistant,
   resolveRefusal,
+  resumeScenePresentation,
   saveScheduleTemplate,
   spendTrainerPerk,
   startScene,
@@ -27,23 +29,52 @@ import {
   type EndingDef,
   type GraduationCommitResult,
   type PlayerCreationInput,
+  type SaveEnvelope,
   type ScheduleTemplateScope,
   type SceneAdvanceInput,
   type ScenePresentation,
+  type ValidationDiagnostic,
   type WorldState,
 } from "../engine/index.js";
 import {
   buildContentRegistry,
+  createSampleRunecraftSimpack,
+  loadPackFromZip,
   QuickJSHost,
   renderTemplate,
+  type LoadedPack,
 } from "../modding/index.js";
 import { loadBuiltinCorePack } from "../modding/builtinCorePack.js";
+import {
+  applySafeFallbackToWorld,
+  createDefaultStorageAdapter,
+  downloadBinaryFile,
+  downloadTextFile,
+  exportPortableSave,
+  inspectSavePackCompatibility,
+  mergeChronicles,
+  parseAndMigratePortableSave,
+  type SaveCompatibilityReport,
+  type SaveSlotKind,
+  type SaveSlotMeta,
+  type StorageAdapter,
+  type StoredPackRecord,
+} from "../storage/index.js";
 import {
   getAudioState,
   playCue,
   setAudioMuted,
   setAudioVolume as applyAudioVolume,
 } from "../audio/synth.js";
+import {
+  base64ToUint8,
+  consumePendingOpenedFiles,
+  isTauriRuntime,
+  listenTauriEvent,
+  nativeExportBinaryFile,
+  nativeExportTextFile,
+  openNativeModsDirectory,
+} from "../native/tauriBridge.js";
 
 export type AppScreen = "title" | "creation" | "hub" | "run" | "ending";
 export type CenterTab = "stage" | "planner";
@@ -56,10 +87,37 @@ interface PendingEndingState {
   commit?: GraduationCommitResult;
 }
 
+export interface PendingScriptCheck {
+  file: string;
+  ok: boolean;
+  exports: string[];
+  error?: string;
+}
+
+export interface PendingPackImport {
+  pack: LoadedPack;
+  zipBytes: Uint8Array;
+  diagnostics: ValidationDiagnostic[];
+  scriptChecks: PendingScriptCheck[];
+  hasErrors: boolean;
+}
+
+export interface PendingLoadCompat {
+  envelope: SaveEnvelope;
+  chronicle?: ChronicleState;
+  report: SaveCompatibilityReport;
+}
+
 interface GameStoreState {
   status: "loading" | "ready" | "error";
   errorMessage: string | null;
   screen: AppScreen;
+  storage: StorageAdapter;
+  corePack: LoadedPack | null;
+  loadedPackIds: string[];
+  storedPacks: StoredPackRecord[];
+  saveSlots: SaveSlotMeta[];
+  packDiagnostics: ValidationDiagnostic[];
   registry: ContentRegistry | null;
   qjs: QuickJSHost | null;
   packAssets: Map<string, Uint8Array> | null;
@@ -72,17 +130,26 @@ interface GameStoreState {
   mobileTab: MobileTab;
   selectedDayIndex: number;
   inspectorDrawerOpen: boolean;
+  saveModalOpen: boolean;
+  modModalOpen: boolean;
+  pendingPackImport: PendingPackImport | null;
+  pendingLoadCompat: PendingLoadCompat | null;
+  nativeModsDir: string | null;
   audioMuted: boolean;
   audioVolume: number;
   noticeBanner: { tone: "info" | "warn" | "good"; text: string } | null;
 
-  bootstrap: () => Promise<void>;
+  bootstrap: (customStorage?: StorageAdapter) => Promise<void>;
+  setupNativeBridge: () => Promise<() => void>;
+  openModsFolder: () => Promise<void>;
   setScreen: (screen: AppScreen) => void;
   setActiveCenterTab: (tab: CenterTab) => void;
   setActiveInspectorTab: (tab: InspectorTab) => void;
   setMobileTab: (tab: MobileTab) => void;
   setSelectedDayIndex: (idx: number) => void;
   setInspectorDrawerOpen: (open: boolean) => void;
+  setSaveModalOpen: (open: boolean) => void;
+  setModModalOpen: (open: boolean) => void;
   clearNotice: () => void;
 
   startCreation: () => void;
@@ -121,6 +188,25 @@ interface GameStoreState {
   triggerManualGraduation: () => void;
   advanceEndingScene: (input: SceneAdvanceInput) => void;
   returnToHubFromEnding: () => void;
+
+  // Milestone 3: Persistence, Portable Saves & Mod Manager
+  refreshStorageLists: () => Promise<void>;
+  rebuildRegistryFromStorage: () => Promise<void>;
+  saveToSlot: (slotId: string, label?: string, kind?: SaveSlotKind) => Promise<void>;
+  deleteSaveSlot: (slotId: string) => Promise<void>;
+  exportSaveSlot: (slotId?: string) => Promise<void>;
+  requestLoadSaveSlot: (slotId: string) => Promise<void>;
+  requestImportPortableSave: (rawJson: string) => Promise<void>;
+  resolvePendingLoad: (
+    mode: "reenable_and_load" | "safe_fallback" | "cancel",
+  ) => Promise<void>;
+  stagePackZipImport: (zipBytes: Uint8Array) => Promise<void>;
+  installSampleExpansionPack: () => Promise<void>;
+  downloadSampleExpansionPack: () => void;
+  cancelPackImport: () => void;
+  confirmPackImport: (enableImmediately: boolean, ackWarnings?: string[]) => Promise<void>;
+  toggleStoredPackEnabled: (packId: string) => Promise<void>;
+  removeStoredPack: (packId: string) => Promise<void>;
 
   toggleAudioMute: () => void;
   setAudioVolume: (vol: number) => void;
@@ -191,10 +277,59 @@ function playFrameSfx(frame: ScenePresentation | null): void {
   }
 }
 
+async function commitLoadedWorld(
+  envelope: SaveEnvelope,
+  incomingChronicle: ChronicleState | undefined,
+  get: () => GameStoreState,
+  set: (partial: Partial<GameStoreState>) => void,
+  fallbackWarnings: string[] = [],
+): Promise<void> {
+  const { registry, qjs, storage, chronicle } = get();
+  if (!registry || !qjs) return;
+
+  const nextWorld = cloneWorld(envelope.world);
+  let frame: ScenePresentation | null = null;
+  if (nextWorld.run?.activeScene) {
+    frame = resumeScenePresentation(nextWorld, registry, qjs, renderTemplate);
+  }
+
+  let nextChronicle = chronicle;
+  if (incomingChronicle) {
+    nextChronicle = mergeChronicles(chronicle, incomingChronicle);
+    await storage.writeChronicle(nextChronicle);
+  }
+
+  playCue("page_turn");
+  const warningText =
+    fallbackWarnings.length > 0 ? ` ${fallbackWarnings.join(" ")}` : "";
+  set({
+    world: nextWorld,
+    chronicle: nextChronicle,
+    activeSceneFrame: frame,
+    pendingEnding: null,
+    pendingLoadCompat: null,
+    saveModalOpen: false,
+    screen: nextWorld.run ? "run" : "hub",
+    activeCenterTab: frame ? "stage" : "planner",
+    mobileTab: frame ? "stage" : "plan",
+    selectedDayIndex: nextWorld.run?.cursor.dayOfWeek ?? 0,
+    noticeBanner: {
+      tone: fallbackWarnings.length > 0 ? "warn" : "good",
+      text: `Loaded "${envelope.label}" (Day ${nextWorld.absoluteDay}).${warningText}`,
+    },
+  });
+}
+
 export const useGameStore = create<GameStoreState>((set, get) => ({
   status: "loading",
   errorMessage: null,
   screen: "title",
+  storage: createDefaultStorageAdapter(),
+  corePack: null,
+  loadedPackIds: [],
+  storedPacks: [],
+  saveSlots: [],
+  packDiagnostics: [],
   registry: null,
   qjs: null,
   packAssets: null,
@@ -207,40 +342,194 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   mobileTab: "stage",
   selectedDayIndex: 0,
   inspectorDrawerOpen: false,
+  saveModalOpen: false,
+  modModalOpen: false,
+  pendingPackImport: null,
+  pendingLoadCompat: null,
+  nativeModsDir: null,
   audioMuted: getAudioState().muted,
   audioVolume: getAudioState().volume,
   noticeBanner: null,
 
-  bootstrap: async () => {
-    if (get().status === "ready" && get().registry) return;
+  bootstrap: async (customStorage) => {
+    if (get().status === "ready" && get().registry && !customStorage) return;
     try {
+      const storage = customStorage ?? get().storage;
+      await storage.init();
+
       const corePack = await loadBuiltinCorePack();
-      const { registry, diagnostics } = buildContentRegistry([corePack]);
-      const errors = diagnostics.filter((d) => d.severity === "error");
-      if (errors.length > 0) {
+      const qjs = await QuickJSHost.create({ wasmLocation: quickjsWasmUrl });
+      const savedChronicle = await storage.readChronicle();
+
+      set({
+        storage,
+        corePack,
+        qjs,
+        chronicle: savedChronicle ?? createEmptyChronicle(),
+      });
+
+      await get().rebuildRegistryFromStorage();
+      await get().refreshStorageLists();
+
+      const { packDiagnostics } = get();
+      const fatalCoreErrors = packDiagnostics.filter(
+        (d) => d.severity === "error" && d.packId === "core",
+      );
+      if (fatalCoreErrors.length > 0) {
         set({
           status: "error",
-          errorMessage: `Core pack validation failed: ${errors.map((e) => e.message).join(" | ")}`,
+          errorMessage: `Core pack validation failed: ${fatalCoreErrors.map((e) => e.message).join(" | ")}`,
         });
         return;
       }
 
-      const qjs = await QuickJSHost.create({ wasmLocation: quickjsWasmUrl });
-      qjs.registerPackScripts(corePack.manifest.id, corePack.scripts);
-
-      set({
-        status: "ready",
-        registry,
-        qjs,
-        packAssets: corePack.assets,
-        errorMessage: null,
-      });
+      set({ status: "ready", errorMessage: null });
     } catch (err) {
       set({
         status: "error",
         errorMessage: err instanceof Error ? err.message : String(err),
       });
     }
+  },
+
+  setupNativeBridge: async () => {
+    if (!isTauriRuntime()) {
+      return () => {};
+    }
+
+    const { storage } = get();
+    const modsDir = (await storage.getModsDirectoryPath?.().catch(() => null)) ?? null;
+    if (modsDir) {
+      set({ nativeModsDir: modsDir });
+    }
+
+    const processOpenedFiles = async () => {
+      try {
+        const files = await consumePendingOpenedFiles();
+        for (const file of files) {
+          const bytes = base64ToUint8(file.dataBase64);
+          if (file.kind === "pack") {
+            await get().stagePackZipImport(bytes);
+          } else {
+            const text = new TextDecoder().decode(bytes);
+            await get().requestImportPortableSave(text);
+          }
+        }
+      } catch (err) {
+        set({
+          noticeBanner: {
+            tone: "warn",
+            text: `Failed to open associated file: ${err instanceof Error ? err.message : String(err)}`,
+          },
+        });
+      }
+    };
+
+    const unlistenMods = await listenTauriEvent<{ modsDir?: string }>(
+      "hearth://mods-changed",
+      () => {
+        void get()
+          .rebuildRegistryFromStorage()
+          .then(() => {
+            set({
+              noticeBanner: {
+                tone: "info",
+                text: "Mods folder updated — packs reloaded.",
+              },
+            });
+          });
+      },
+    );
+
+    const unlistenFiles = await listenTauriEvent<unknown>(
+      "hearth://file-opened",
+      () => {
+        void processOpenedFiles();
+      },
+    );
+
+    await processOpenedFiles();
+
+    return () => {
+      unlistenMods();
+      unlistenFiles();
+    };
+  },
+
+  openModsFolder: async () => {
+    try {
+      const dir = await openNativeModsDirectory();
+      if (dir) {
+        set({ nativeModsDir: dir });
+      }
+    } catch (err) {
+      set({
+        noticeBanner: {
+          tone: "warn",
+          text: `Could not open mods folder: ${err instanceof Error ? err.message : String(err)}`,
+        },
+      });
+    }
+  },
+
+  refreshStorageLists: async () => {
+    const { storage } = get();
+    const [saveSlots, storedPacks] = await Promise.all([
+      storage.listSaves(),
+      storage.listStoredPacks(),
+    ]);
+    set({ saveSlots, storedPacks });
+  },
+
+  rebuildRegistryFromStorage: async () => {
+    const { storage, corePack, qjs, loadedPackIds } = get();
+    if (!corePack || !qjs) return;
+
+    const storedPacks = await storage.listStoredPacks();
+    const enabledPacks: LoadedPack[] = [];
+    const loadErrors: ValidationDiagnostic[] = [];
+
+    for (const rec of storedPacks) {
+      if (!rec.enabled) continue;
+      try {
+        const bytes = new Uint8Array(rec.zipBytes.byteLength);
+        bytes.set(rec.zipBytes);
+        const loaded = await loadPackFromZip(bytes, "imported");
+        enabledPacks.push(loaded);
+      } catch (err) {
+        loadErrors.push({
+          severity: "error",
+          packId: rec.id,
+          message: `Failed to load stored pack archive: ${err instanceof Error ? err.message : String(err)}`,
+        });
+      }
+    }
+
+    const allPacks = [corePack, ...enabledPacks];
+    const { registry, diagnostics } = buildContentRegistry(allPacks);
+
+    // Clear scripts from any previously loaded pack before registering current active set
+    for (const oldId of loadedPackIds) {
+      qjs.clearPackScripts(oldId);
+    }
+
+    const mergedAssets = new Map<string, Uint8Array>();
+    const nextPackIds: string[] = [];
+    for (const pack of allPacks) {
+      qjs.registerPackScripts(pack.manifest.id, pack.scripts);
+      nextPackIds.push(pack.manifest.id);
+      for (const [assetPath, assetBytes] of pack.assets.entries()) {
+        mergedAssets.set(assetPath, assetBytes);
+      }
+    }
+
+    set({
+      registry,
+      packAssets: mergedAssets,
+      storedPacks,
+      loadedPackIds: nextPackIds,
+      packDiagnostics: [...loadErrors, ...diagnostics],
+    });
   },
 
   setScreen: (screen) => set({ screen }),
@@ -263,6 +552,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
   setSelectedDayIndex: (idx) => set({ selectedDayIndex: Math.max(0, Math.min(6, idx)) }),
   setInspectorDrawerOpen: (open) => set({ inspectorDrawerOpen: open }),
+  setSaveModalOpen: (open) => {
+    playCue("ui_click");
+    if (open) void get().refreshStorageLists();
+    set({ saveModalOpen: open });
+  },
+  setModModalOpen: (open) => {
+    playCue("ui_click");
+    if (open) void get().refreshStorageLists();
+    set({ modModalOpen: open });
+  },
   clearNotice: () => set({ noticeBanner: null }),
 
   startCreation: () => {
@@ -350,7 +649,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     });
     applyScheduleTemplate(world, "tpl_balanced_courier", registry);
 
-    // Open intro scene immediately
     let frame: ScenePresentation | null = null;
     if (world.run && world.run.pendingSceneQueue.length > 0) {
       const nextSceneId = world.run.pendingSceneQueue.shift()!;
@@ -611,6 +909,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           ? { tone: "good", text: "Day completed cleanly." }
           : null,
     });
+
+    if (pause?.kind === "scene" || pause?.kind === "crisis") {
+      void get().saveToSlot("auto_event", "Pre-Event Safety Auto-Save", "auto_event");
+    } else if (pause?.kind === "week_end") {
+      void get().saveToSlot("auto_weekly", "Weekly Auto-Save", "auto_weekly");
+    }
   },
 
   runFullWeek: () => {
@@ -646,6 +950,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             }
           : null,
     });
+
+    if (pause?.kind === "week_end") {
+      void get().saveToSlot("auto_weekly", "Weekly Auto-Save", "auto_weekly");
+    } else if (pause?.kind === "scene" || pause?.kind === "crisis") {
+      void get().saveToSlot("auto_event", "Pre-Event Safety Auto-Save", "auto_event");
+    }
   },
 
   resumeFromPause: () => {
@@ -667,6 +977,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activeSceneFrame: frame,
       selectedDayIndex: next.run?.cursor.dayOfWeek ?? 0,
     });
+    if (pause?.kind === "week_end") {
+      void get().saveToSlot("auto_weekly", "Weekly Auto-Save", "auto_weekly");
+    }
   },
 
   resolveCurrentRefusal: (action) => {
@@ -819,6 +1132,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   launchMilestoneScene: (sceneId) => {
     const { world, registry, qjs } = get();
     if (!world?.run || !registry || !qjs) return;
+    void get().saveToSlot("auto_event", "Pre-Event Safety Auto-Save", "auto_event");
     const next = cloneWorld(world);
     const frame = startScene(next, sceneId, registry, qjs, renderTemplate);
     playFrameSfx(frame);
@@ -854,7 +1168,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   advanceEndingScene: (input) => {
-    const { world, registry, qjs, pendingEnding, chronicle } = get();
+    const { world, registry, qjs, pendingEnding, chronicle, storage } = get();
     if (!world || !registry || !qjs || !pendingEnding) return;
     if (pendingEnding.commit) return;
     const next = cloneWorld(world);
@@ -881,6 +1195,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         chronicle: nextChronicle,
         pendingEnding: { ...pendingEnding, frame, commit },
       });
+      void storage.writeChronicle(nextChronicle);
+      void get().saveToSlot("auto_weekly", "Post-Graduation Auto-Save", "auto_weekly");
       return;
     }
     set({
@@ -898,6 +1214,368 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       noticeBanner: {
         tone: "info",
         text: "Returned to the Hearth. Invest Gold/SP or welcome your next trainee.",
+      },
+    });
+  },
+
+  // ---------- Milestone 3: Persistence, Portable Saves & Mod Manager ----------
+
+  saveToSlot: async (slotId, label, kind = "manual") => {
+    const { world, registry, storage, chronicle } = get();
+    if (!world || !registry) return;
+    const resolvedLabel =
+      label?.trim() ||
+      (kind === "auto_weekly"
+        ? "Weekly Auto-Save"
+        : kind === "auto_event"
+          ? "Pre-Event Safety Auto-Save"
+          : `${world.player.name} — Day ${world.absoluteDay}`);
+    const envelope = createSaveEnvelope(
+      world,
+      registry.packRefs,
+      slotId,
+      resolvedLabel,
+      "0.3.0",
+      new Date().toISOString(),
+    );
+    await storage.writeSave(envelope, kind);
+    await storage.writeChronicle(chronicle);
+    const saveSlots = await storage.listSaves();
+    set({
+      saveSlots,
+      ...(kind === "manual"
+        ? {
+            noticeBanner: {
+              tone: "good",
+              text: `Saved "${resolvedLabel}" to ${slotId}.`,
+            },
+          }
+        : {}),
+    });
+    if (kind === "manual") playCue("success_bell");
+  },
+
+  deleteSaveSlot: async (slotId) => {
+    const { storage } = get();
+    await storage.deleteSave(slotId);
+    const saveSlots = await storage.listSaves();
+    playCue("ui_click");
+    set({ saveSlots });
+  },
+
+  exportSaveSlot: async (slotId) => {
+    const { storage, world, registry, chronicle } = get();
+    let envelope: SaveEnvelope | null = null;
+    if (slotId) {
+      envelope = await storage.readSave(slotId);
+    } else if (world && registry) {
+      envelope = createSaveEnvelope(
+        world,
+        registry.packRefs,
+        "export",
+        `${world.player.name} — Day ${world.absoluteDay}`,
+        "0.3.0",
+      );
+    }
+    if (!envelope) {
+      set({
+        noticeBanner: { tone: "warn", text: "No save data available to export." },
+      });
+      return;
+    }
+    const { filename, json } = exportPortableSave(envelope, chronicle);
+    if (isTauriRuntime()) {
+      const savedPath = await nativeExportTextFile(filename, json);
+      if (!savedPath) return;
+      playCue("coin_chime");
+      set({
+        noticeBanner: { tone: "good", text: `Exported portable save to ${savedPath}` },
+      });
+      return;
+    }
+    downloadTextFile(filename, json, "application/json");
+    playCue("coin_chime");
+    set({
+      noticeBanner: { tone: "good", text: `Exported portable save: ${filename}` },
+    });
+  },
+
+  requestLoadSaveSlot: async (slotId) => {
+    const { storage, registry, storedPacks } = get();
+    if (!registry) return;
+    const envelope = await storage.readSave(slotId);
+    if (!envelope) {
+      set({ noticeBanner: { tone: "warn", text: "Save slot not found." } });
+      return;
+    }
+    const report = inspectSavePackCompatibility(
+      envelope,
+      registry.packRefs,
+      storedPacks,
+      registry,
+    );
+    if (!report.compatible) {
+      playCue("gentle_fail");
+      set({ pendingLoadCompat: { envelope, report } });
+      return;
+    }
+    await commitLoadedWorld(envelope, undefined, get, set);
+  },
+
+  requestImportPortableSave: async (rawJson) => {
+    const { registry, storedPacks } = get();
+    if (!registry) return;
+    try {
+      const { envelope, chronicle } = parseAndMigratePortableSave(rawJson);
+      const report = inspectSavePackCompatibility(
+        envelope,
+        registry.packRefs,
+        storedPacks,
+        registry,
+      );
+      if (!report.compatible) {
+        playCue("gentle_fail");
+        set({ pendingLoadCompat: { envelope, chronicle, report } });
+        return;
+      }
+      await commitLoadedWorld(envelope, chronicle, get, set);
+    } catch (err) {
+      playCue("gentle_fail");
+      set({
+        noticeBanner: {
+          tone: "warn",
+          text: err instanceof Error ? err.message : String(err),
+        },
+      });
+    }
+  },
+
+  resolvePendingLoad: async (mode) => {
+    const { pendingLoadCompat, storage } = get();
+    if (!pendingLoadCompat) return;
+    if (mode === "cancel") {
+      set({ pendingLoadCompat: null });
+      return;
+    }
+    if (mode === "reenable_and_load") {
+      for (const item of pendingLoadCompat.report.disabledPacks) {
+        await storage.updatePackMeta(item.stored.id, { enabled: true });
+      }
+      await get().rebuildRegistryFromStorage();
+      const { registry, storedPacks } = get();
+      if (!registry) return;
+      const recheck = inspectSavePackCompatibility(
+        pendingLoadCompat.envelope,
+        registry.packRefs,
+        storedPacks,
+        registry,
+      );
+      if (!recheck.compatible) {
+        set({
+          pendingLoadCompat: { ...pendingLoadCompat, report: recheck },
+          noticeBanner: {
+            tone: "warn",
+            text: "Some required packs are still missing or mismatched.",
+          },
+        });
+        return;
+      }
+      await commitLoadedWorld(
+        pendingLoadCompat.envelope,
+        pendingLoadCompat.chronicle,
+        get,
+        set,
+      );
+      return;
+    }
+
+    // Safe fallback mode
+    const { registry } = get();
+    if (!registry) return;
+    const { world: safeWorld, warnings } = applySafeFallbackToWorld(
+      pendingLoadCompat.envelope.world,
+      registry,
+    );
+    await commitLoadedWorld(
+      { ...pendingLoadCompat.envelope, world: safeWorld },
+      pendingLoadCompat.chronicle,
+      get,
+      set,
+      warnings,
+    );
+  },
+
+  stagePackZipImport: async (zipBytes) => {
+    const { corePack, storedPacks, qjs } = get();
+    if (!corePack || !qjs) return;
+    try {
+      const cleanBytes = new Uint8Array(zipBytes.byteLength);
+      cleanBytes.set(zipBytes);
+      const pack = await loadPackFromZip(cleanBytes, "imported");
+      if (pack.manifest.id === "core") {
+        throw new Error("Cannot overwrite built-in 'core' pack via archive import.");
+      }
+
+      // Dry-run validate JS scripts in QuickJS sandbox
+      const scriptChecks: PendingScriptCheck[] = [];
+      for (const [file, code] of pack.scripts.entries()) {
+        const res = qjs.dryRunValidateScript(code, file, pack.scripts);
+        scriptChecks.push({ file, ok: res.ok, exports: res.exports, error: res.error });
+      }
+
+      // Dry-run registry merge against core + currently enabled other packs
+      const otherEnabled: LoadedPack[] = [];
+      for (const rec of storedPacks) {
+        if (!rec.enabled || rec.id === pack.manifest.id) continue;
+        try {
+          const b = new Uint8Array(rec.zipBytes.byteLength);
+          b.set(rec.zipBytes);
+          otherEnabled.push(await loadPackFromZip(b, "imported"));
+        } catch {
+          // Ignore broken unrelated pack during preview
+        }
+      }
+      const { diagnostics } = buildContentRegistry([corePack, ...otherEnabled, pack]);
+      const packOnlyDiagnostics = diagnostics.filter(
+        (d) => d.packId === pack.manifest.id || pack.diagnostics.includes(d),
+      );
+      const hasErrors =
+        packOnlyDiagnostics.some((d) => d.severity === "error") ||
+        scriptChecks.some((c) => !c.ok);
+
+      playCue(hasErrors ? "gentle_fail" : "page_turn");
+      set({
+        modModalOpen: true,
+        pendingPackImport: {
+          pack,
+          zipBytes: cleanBytes,
+          diagnostics: packOnlyDiagnostics,
+          scriptChecks,
+          hasErrors,
+        },
+      });
+    } catch (err) {
+      playCue("gentle_fail");
+      set({
+        noticeBanner: {
+          tone: "warn",
+          text: `Mod import failed: ${err instanceof Error ? err.message : String(err)}`,
+        },
+      });
+    }
+  },
+
+  installSampleExpansionPack: async () => {
+    const bytes = createSampleRunecraftSimpack();
+    await get().stagePackZipImport(bytes);
+  },
+
+  downloadSampleExpansionPack: () => {
+    const bytes = createSampleRunecraftSimpack();
+    if (isTauriRuntime()) {
+      void nativeExportBinaryFile("sample_runecraft.simpack", bytes).then((savedPath) => {
+        if (!savedPath) return;
+        playCue("coin_chime");
+        set({
+          noticeBanner: { tone: "good", text: `Exported sample pack to ${savedPath}` },
+        });
+      });
+      return;
+    }
+    downloadBinaryFile("sample_runecraft.simpack", bytes, "application/zip");
+    playCue("coin_chime");
+  },
+
+  cancelPackImport: () => set({ pendingPackImport: null }),
+
+  confirmPackImport: async (enableImmediately, ackWarnings = []) => {
+    const { pendingPackImport, storage, storedPacks } = get();
+    if (!pendingPackImport) return;
+    const { pack, zipBytes, hasErrors } = pendingPackImport;
+    if (enableImmediately && hasErrors) {
+      playCue("gentle_fail");
+      return;
+    }
+
+    const existing = storedPacks.find((p) => p.id === pack.manifest.id);
+    const mergedAck = [...new Set([...pack.manifest.contentWarnings, ...ackWarnings])];
+
+    if (existing?.storageKind === "folder") {
+      await storage.updatePackMeta(existing.id, {
+        enabled: enableImmediately,
+        acknowledgedWarnings: mergedAck,
+      });
+    } else {
+      const record: StoredPackRecord = {
+        id: pack.manifest.id,
+        name: pack.manifest.name,
+        version: pack.manifest.version,
+        author: pack.manifest.author,
+        description: pack.manifest.description,
+        license: pack.manifest.license,
+        sha256: pack.sha256,
+        packType: pack.manifest.packType,
+        enabled: enableImmediately,
+        loadOrder: existing?.loadOrder ?? storedPacks.length + 1,
+        contentWarnings: [...pack.manifest.contentWarnings],
+        overrides: [...pack.manifest.overrides],
+        zipBytes,
+        installedAtIso: new Date().toISOString(),
+        acknowledgedWarnings: mergedAck,
+      };
+      await storage.storePack(record);
+    }
+
+    await get().rebuildRegistryFromStorage();
+    playCue(enableImmediately ? "level_up" : "ui_click");
+    set({
+      pendingPackImport: null,
+      noticeBanner: {
+        tone: "good",
+        text: enableImmediately
+          ? `Installed and enabled "${pack.manifest.name}" (${pack.manifest.version}).`
+          : `Installed "${pack.manifest.name}" (disabled).`,
+      },
+    });
+  },
+
+  toggleStoredPackEnabled: async (packId) => {
+    const { storage, storedPacks } = get();
+    const rec = storedPacks.find((p) => p.id === packId);
+    if (!rec) return;
+
+    if (!rec.enabled && rec.storageKind === "folder") {
+      const sensitive = rec.contentWarnings.filter(
+        (w) => w.startsWith("cw:") || w.startsWith("adult-"),
+      );
+      const needsAck = sensitive.some((w) => !rec.acknowledgedWarnings.includes(w));
+      if (needsAck) {
+        await get().stagePackZipImport(rec.zipBytes);
+        return;
+      }
+    }
+
+    await storage.updatePackMeta(packId, { enabled: !rec.enabled });
+    await get().rebuildRegistryFromStorage();
+    playCue("ui_click");
+    set({
+      noticeBanner: {
+        tone: "info",
+        text: `${!rec.enabled ? "Enabled" : "Disabled"} pack "${rec.name}".`,
+      },
+    });
+  },
+
+  removeStoredPack: async (packId) => {
+    const { storage, storedPacks } = get();
+    const rec = storedPacks.find((p) => p.id === packId);
+    await storage.removePack(packId);
+    await get().rebuildRegistryFromStorage();
+    playCue("ui_click");
+    set({
+      noticeBanner: {
+        tone: "info",
+        text: `Uninstalled pack "${rec?.name ?? packId}".`,
       },
     });
   },

@@ -6,16 +6,37 @@ import { PlayerCreation } from "./screens/PlayerCreation.js";
 import { SanctuaryHub } from "./screens/SanctuaryHub.js";
 import { ActiveRunLayout } from "./screens/ActiveRunLayout.js";
 import { EndingScreen } from "./screens/EndingScreen.js";
+import { SaveManagerModal } from "./components/SaveManagerModal.js";
+import { ModManagerModal } from "./components/ModManagerModal.js";
+import { MissingModModal } from "./components/MissingModModal.js";
 
 export function App() {
   const status = useGameStore((s) => s.status);
   const errorMessage = useGameStore((s) => s.errorMessage);
   const screen = useGameStore((s) => s.screen);
   const bootstrap = useGameStore((s) => s.bootstrap);
+  const setupNativeBridge = useGameStore((s) => s.setupNativeBridge);
 
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    let active = true;
+    let teardown: (() => void) | undefined;
+    void setupNativeBridge().then((fn) => {
+      if (active) {
+        teardown = fn;
+      } else {
+        fn();
+      }
+    });
+    return () => {
+      active = false;
+      teardown?.();
+    };
+  }, [status, setupNativeBridge]);
 
   if (status === "loading") {
     return (
@@ -59,16 +80,31 @@ export function App() {
     );
   }
 
+  let screenEl;
   switch (screen) {
     case "title":
-      return <TitleScreen />;
+      screenEl = <TitleScreen />;
+      break;
     case "creation":
-      return <PlayerCreation />;
+      screenEl = <PlayerCreation />;
+      break;
     case "hub":
-      return <SanctuaryHub />;
+      screenEl = <SanctuaryHub />;
+      break;
     case "run":
-      return <ActiveRunLayout />;
+      screenEl = <ActiveRunLayout />;
+      break;
     case "ending":
-      return <EndingScreen />;
+      screenEl = <EndingScreen />;
+      break;
   }
+
+  return (
+    <>
+      {screenEl}
+      <SaveManagerModal />
+      <ModManagerModal />
+      <MissingModModal />
+    </>
+  );
 }

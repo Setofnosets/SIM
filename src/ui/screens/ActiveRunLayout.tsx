@@ -3,9 +3,12 @@ import {
   BookOpen,
   Calendar,
   Coins,
+  FolderOpen,
   GraduationCap,
   Heart,
+  Home,
   Menu,
+  Package,
   SlidersHorizontal,
   Sparkles,
   Star,
@@ -47,6 +50,9 @@ export function ActiveRunLayout() {
   const setActiveInspectorTab = useGameStore((s) => s.setActiveInspectorTab);
   const inspectorDrawerOpen = useGameStore((s) => s.inspectorDrawerOpen);
   const setInspectorDrawerOpen = useGameStore((s) => s.setInspectorDrawerOpen);
+  const setSaveModalOpen = useGameStore((s) => s.setSaveModalOpen);
+  const setModModalOpen = useGameStore((s) => s.setModModalOpen);
+  const setScreen = useGameStore((s) => s.setScreen);
   const noticeBanner = useGameStore((s) => s.noticeBanner);
   const clearNotice = useGameStore((s) => s.clearNotice);
   const audioMuted = useGameStore((s) => s.audioMuted);
@@ -85,6 +91,24 @@ export function ActiveRunLayout() {
             <span className="hidden items-center gap-1 rounded-lg bg-hearth px-2.5 py-1.5 tabular-nums text-xs font-semibold text-ink sm:inline-flex">
               <Star className="h-3.5 w-3.5 text-teal" /> {world.player.renown}
             </span>
+            <button
+              id="btn-topbar-saves"
+              type="button"
+              onClick={() => setSaveModalOpen(true)}
+              title="Open Saves & Portable Sync"
+              className="hidden items-center gap-1 rounded-lg border border-amber-lantern/20 bg-hearth px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition hover:border-amber-lantern/40 hover:text-amber-glow sm:inline-flex"
+            >
+              <FolderOpen className="h-3.5 w-3.5" /> Saves
+            </button>
+            <button
+              id="btn-topbar-mods"
+              type="button"
+              onClick={() => setModModalOpen(true)}
+              title="Open Mod Manager"
+              className="hidden items-center gap-1 rounded-lg border border-amber-lantern/20 bg-hearth px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition hover:border-amber-lantern/40 hover:text-amber-glow sm:inline-flex"
+            >
+              <Package className="h-3.5 w-3.5" /> Mods
+            </button>
             <button
               type="button"
               disabled={!gradElig.allowed}
@@ -218,11 +242,32 @@ export function ActiveRunLayout() {
                   </label>
                   <button
                     type="button"
+                    onClick={() => setSaveModalOpen(true)}
+                    className="tap-target flex w-full items-center justify-center gap-2 rounded-xl border border-amber-lantern/25 bg-hearth px-4 py-3 text-sm font-semibold text-ink-secondary transition hover:border-amber-lantern/45 hover:text-amber-glow"
+                  >
+                    <FolderOpen className="h-4 w-4" /> Saves &amp; Portable Sync
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModModalOpen(true)}
+                    className="tap-target flex w-full items-center justify-center gap-2 rounded-xl border border-amber-lantern/25 bg-hearth px-4 py-3 text-sm font-semibold text-ink-secondary transition hover:border-amber-lantern/45 hover:text-amber-glow"
+                  >
+                    <Package className="h-4 w-4" /> Mod Manager
+                  </button>
+                  <button
+                    type="button"
                     disabled={!gradElig.allowed}
                     onClick={triggerManualGraduation}
                     className="tap-target w-full rounded-xl bg-amber-lantern px-4 py-3 text-sm font-semibold text-hearth disabled:opacity-40"
                   >
                     {gradElig.allowed ? "Conclude Training" : gradElig.reason}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setScreen("title")}
+                    className="tap-target flex w-full items-center justify-center gap-2 rounded-xl border border-amber-lantern/15 bg-card px-4 py-3 text-sm font-semibold text-ink-muted transition hover:text-ink"
+                  >
+                    <Home className="h-4 w-4" /> Return to Title
                   </button>
                 </section>
               )}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Award, BookMarked, Coins, Home, ShieldAlert, Star, Users } from "lucide-react";
+import { Award, BookMarked, Coins, FolderOpen, Home, Package, ShieldAlert, Star, Users } from "lucide-react";
 import { canRecruitCharacter } from "../../engine/index.js";
 import { useGameStore } from "../../store/gameStore.js";
 import { resolvePortraitSrc } from "../../visuals/assetCache.js";
@@ -14,6 +14,8 @@ export function SanctuaryHub() {
   const acknowledgeContentWarnings = useGameStore((s) => s.acknowledgeContentWarnings);
   const unlockTrainerPerk = useGameStore((s) => s.unlockTrainerPerk);
   const buyFacilityUpgrade = useGameStore((s) => s.buyFacilityUpgrade);
+  const setSaveModalOpen = useGameStore((s) => s.setSaveModalOpen);
+  const setModModalOpen = useGameStore((s) => s.setModModalOpen);
 
   const [tab, setTab] = useState<"recruit" | "perks" | "upgrades" | "chronicle">("recruit");
   const [selectedAssistantId, setSelectedAssistantId] = useState<string>("core.asst_bram");
@@ -47,7 +49,7 @@ export function SanctuaryHub() {
           </h1>
           <p className="text-sm text-ink-secondary">Mentor: {world.player.name}</p>
         </div>
-        <div className="flex flex-wrap gap-3 tabular-nums text-sm">
+        <div className="flex flex-wrap items-center gap-2.5 tabular-nums text-sm">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-hearth px-3.5 py-2 text-amber-glow">
             <Coins className="h-4 w-4" /> {world.player.gold}g
           </span>
@@ -57,6 +59,20 @@ export function SanctuaryHub() {
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-hearth px-3.5 py-2 text-sage">
             <Award className="h-4 w-4" /> {world.player.skillPoints} SP
           </span>
+          <button
+            type="button"
+            onClick={() => setSaveModalOpen(true)}
+            className="tap-target inline-flex items-center gap-1.5 rounded-lg border border-amber-lantern/25 bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-amber-lantern"
+          >
+            <FolderOpen className="h-3.5 w-3.5 text-amber-lantern" /> Saves
+          </button>
+          <button
+            type="button"
+            onClick={() => setModModalOpen(true)}
+            className="tap-target inline-flex items-center gap-1.5 rounded-lg border border-amber-lantern/25 bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-amber-lantern"
+          >
+            <Package className="h-3.5 w-3.5 text-teal" /> Mods
+          </button>
         </div>
       </header>
 

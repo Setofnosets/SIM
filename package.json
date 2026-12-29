@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Modular text-based high-fantasy raising simulation (Milestone 1: headless engine, mod loader, QuickJS sandbox, Core Pack)",
+  "description": "Modular text-based high-fantasy raising simulation (Web PWA + Tauri 2 Desktop & Android)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,13 +12,23 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:packs": "tsx src/cli/validatePacks.ts",
-    "sim:demo": "tsx src/cli/demoRun.ts"
+    "sim:demo": "tsx src/cli/demoRun.ts",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:android:init": "tauri android init",
+    "tauri:android:dev": "tauri android dev",
+    "tauri:android:build": "tauri android build --apk --aab",
+    "rust:test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "rust:check": "cargo check --manifest-path src-tauri/Cargo.toml"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "^0.31.0",
+    "@tauri-apps/api": "^2.13.0",
     "fflate": "^0.8.2",
     "js-yaml": "^4.1.0",
     "lucide-react": "^1.96.0",
-    "quickjs-emscripten": "^0.31.0",
+    "quickjs-emscripten-core": "^0.31.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^3.24.2",
@@ -26,6 +36,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.13.0",
     "@types/react": "^19.3.4",

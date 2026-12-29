@@ -2,7 +2,7 @@
 
 A modular, text-based high-fantasy raising simulation set in the post-war frontier city of **Lanternford**, where you run **The Wayfarer's Hearth**—an independent mentor's sanctuary welcoming adventurers, scholars, artisans, monster-folk, and travelers looking for guidance or a fresh start.
 
-> **Status:** Step 1 — Complete Design Bible & Technical Specification Suite (`docs/`). Application code has not been scaffolded yet; review these specifications before moving to the playable vertical slice.
+> **Status:** Milestones 1–4 complete — headless simulation core, Core Showcase Pack, adaptive Web/PWA vertical slice, offline persistence & Mod Manager, and native Tauri 2 desktop/Android packaging (`src-tauri/`).
 
 ## Design Pillars
 
@@ -22,6 +22,7 @@ A modular, text-based high-fantasy raising simulation set in the post-war fronti
 | [`docs/03-mechanics-and-formulas.md`](docs/03-mechanics-and-formulas.md) | Engineering-precision tables and equations for all 7 Base Attributes, 13 Derived Skills, 4 Conditions, 3 Relationship Axes, caps & growth rates, tag-based Willingness & strict intimacy consent rule, burnout/crisis rules, skill-check odds, economy, and ending evaluation. |
 | [`docs/04-modding-and-pack-spec.md`](docs/04-modding-and-pack-spec.md) | `.simpack`/folder layout, `manifest.yaml` & content warnings, declarative YAML/JSON entity schemas, structured YAML scene graphs & safe templating, QuickJS WASM sandbox API, asset guidelines, validation, and authoring workflow. |
 | [`docs/05-technical-architecture.md`](docs/05-technical-architecture.md) | System architecture, module boundaries, TypeScript domain models, deterministic schedule state machine, adaptive Desktop/Tablet/Android wireframes, portable saves, Mod Manager safety, testing strategy, and vertical-slice roadmap. |
+| [`docs/06-build-and-packaging.md`](docs/06-build-and-packaging.md) | Offline PWA builds, Tauri 2 desktop installers (Windows/Linux/macOS), native `mods/` hot-reload authoring, `.simpack`/`.simsave` file associations, and signed Android APK/AAB builds. |
 
 ## Core Showcase Cast
 
@@ -29,6 +30,17 @@ A modular, text-based high-fantasy raising simulation set in the post-war fronti
 2. **Vespera "Vess" Ashbloom** (`core.vespera_ashbloom`) — Vespera succubus-kin alchemist and arcane scholar; monster-folk integration arc, playful adult-forward romance, custom stats *Mana Craving* (`mana_hunger`) and *Guild Acceptance* (`civic_standing`).
 3. **Seren Vale** (`core.seren_vale`) — Half-elf escaped former captive (`cw:past-slavery`, `cw:pursuit-violence`); slow-burn healing and agency arc culminating against borderland magnate Lord Cassian Drell, custom stats *Emotional Guard* (`guard`) and *Drell's Pursuit* (`pursuit_heat`).
 
-## Next Step
+## Quick Commands
 
-After reviewing and approving the specification suite in `docs/`, implementation begins with **Milestone 1** in [`docs/05-technical-architecture.md`](docs/05-technical-architecture.md): scaffolding the headless TypeScript simulation core, YAML/QuickJS loader, Core Showcase Pack data, and Vitest test suite.
+```bash
+npm run dev                 # Web/PWA dev server
+npm run typecheck           # TypeScript strict check
+npm run validate:packs      # Validate Core Pack schemas + QuickJS hooks
+npm test                    # Run Vitest unit & adapter tests
+npm run build               # Production Web/PWA bundle + generated sw.js
+npm run rust:test           # Rust Tauri storage & folder-mod unit tests
+npm run rust:check          # Full Tauri 2 desktop compile check
+npm run tauri:dev           # Launch Tauri 2 desktop shell
+npm run tauri:build         # Package native installers for current OS
+npm run tauri:android:build # Build Android APK & AAB (after tauri:android:init)
+```

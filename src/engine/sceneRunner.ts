@@ -362,6 +362,23 @@ export function startScene(
   return stepToInteractiveNode(world, registry, hooks, renderTemplate);
 }
 
+/**
+ * Re-hydrates the UI frame for an already-active scene loaded from a save,
+ * without resetting nodeId or re-executing prior nodes.
+ */
+export function resumeScenePresentation(
+  world: WorldState,
+  registry: ContentRegistry,
+  hooks?: HookRunner,
+  renderTemplate: TemplateRenderer = defaultRenderer,
+): ScenePresentation | null {
+  const active = world.run?.activeScene;
+  if (!active || !registry.scenes[active.sceneId]) {
+    return null;
+  }
+  return stepToInteractiveNode(world, registry, hooks, renderTemplate);
+}
+
 export function advanceScene(
   world: WorldState,
   input: SceneAdvanceInput,

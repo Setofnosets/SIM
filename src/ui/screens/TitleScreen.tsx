@@ -1,10 +1,19 @@
-import { ArrowRight, Flame, Sparkles } from "lucide-react";
+import { ArrowRight, Flame, FolderOpen, Package, Sparkles } from "lucide-react";
 import { useGameStore } from "../../store/gameStore.js";
 
 export function TitleScreen() {
   const startCreation = useGameStore((s) => s.startCreation);
   const quickStartDemo = useGameStore((s) => s.quickStartDemo);
   const registry = useGameStore((s) => s.registry);
+  const saveSlots = useGameStore((s) => s.saveSlots);
+  const chronicle = useGameStore((s) => s.chronicle);
+  const storedPacks = useGameStore((s) => s.storedPacks);
+  const setSaveModalOpen = useGameStore((s) => s.setSaveModalOpen);
+  const setModModalOpen = useGameStore((s) => s.setModModalOpen);
+  const requestLoadSaveSlot = useGameStore((s) => s.requestLoadSaveSlot);
+
+  const latestSave = saveSlots[0];
+  const unlockedCount = Object.keys(chronicle.unlockedEndings).length;
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center px-5 py-12">
@@ -44,38 +53,77 @@ export function TitleScreen() {
             360-day frontier year—built on warmth, real agency, and trust.
           </p>
 
-          <div className="mt-9 flex w-full max-w-md flex-col gap-3 sm:flex-row">
-            <button
-              id="btn-create-mentor"
-              type="button"
-              onClick={startCreation}
-              className="tap-target flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-lantern px-6 py-3.5 text-sm font-semibold text-hearth transition hover:bg-amber-glow"
-            >
-              Create Your Mentor
-              <ArrowRight className="h-4 w-4" />
-            </button>
+          <div className="mt-8 flex w-full max-w-md flex-col gap-3">
+            {latestSave && (
+              <button
+                id="btn-continue-latest"
+                type="button"
+                onClick={() => void requestLoadSaveSlot(latestSave.slotId)}
+                className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-amber-lantern px-6 py-3.5 text-sm font-semibold text-hearth transition hover:bg-amber-glow"
+              >
+                Continue Latest Save ({latestSave.mentorName} · D{latestSave.day})
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
 
-            <button
-              id="btn-quick-start"
-              type="button"
-              onClick={quickStartDemo}
-              className="tap-target flex flex-1 items-center justify-center gap-2 rounded-xl border border-amber-lantern/30 bg-elevated px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-amber-lantern/60 hover:bg-card"
-            >
-              <Flame className="h-4 w-4 text-amber-lantern" />
-              Quick Start (Talia)
-            </button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                id="btn-create-mentor"
+                type="button"
+                onClick={startCreation}
+                className={`tap-target flex flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition ${
+                  latestSave
+                    ? "border border-amber-lantern/30 bg-elevated text-ink hover:border-amber-lantern/60 hover:bg-card"
+                    : "bg-amber-lantern text-hearth hover:bg-amber-glow"
+                }`}
+              >
+                Create Your Mentor
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <button
+                id="btn-quick-start"
+                type="button"
+                onClick={quickStartDemo}
+                className="tap-target flex flex-1 items-center justify-center gap-2 rounded-xl border border-amber-lantern/30 bg-elevated px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-amber-lantern/60 hover:bg-card"
+              >
+                <Flame className="h-4 w-4 text-amber-lantern" />
+                Quick Start (Talia)
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <button
+                id="btn-title-saves"
+                type="button"
+                onClick={() => setSaveModalOpen(true)}
+                className="tap-target flex flex-1 items-center justify-center gap-2 rounded-xl border border-amber-lantern/18 bg-card px-4 py-2.5 text-xs font-semibold text-ink-secondary transition hover:border-amber-lantern/45 hover:text-ink"
+              >
+                <FolderOpen className="h-3.5 w-3.5 text-amber-lantern" />
+                Load / Import Save ({saveSlots.length})
+              </button>
+              <button
+                id="btn-title-mods"
+                type="button"
+                onClick={() => setModModalOpen(true)}
+                className="tap-target flex flex-1 items-center justify-center gap-2 rounded-xl border border-amber-lantern/18 bg-card px-4 py-2.5 text-xs font-semibold text-ink-secondary transition hover:border-amber-lantern/45 hover:text-ink"
+              >
+                <Package className="h-3.5 w-3.5 text-teal" />
+                Mod Manager ({1 + storedPacks.filter((p) => p.enabled).length} on)
+              </button>
+            </div>
           </div>
 
           {registry && (
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-amber-lantern/12 pt-6 text-xs text-ink-muted">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-amber-lantern/12 pt-6 text-xs text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-amber-lantern/80" />
-                {Object.keys(registry.characters).length} Starter Characters
+                {Object.keys(registry.characters).length} Characters
               </span>
-              <span>{Object.keys(registry.skills).length} Derived Skills</span>
+              <span>{Object.keys(registry.skills).length} Skills</span>
               <span>{Object.keys(registry.activities).length} Activities</span>
-              <span>{Object.keys(registry.endings).length} Endings</span>
-              <span>QuickJS WASM Ready</span>
+              <span>Chronicle: {unlockedCount}/{Object.keys(registry.endings).length}</span>
+              <span>Offline PWA · QuickJS</span>
             </div>
           )}
         </div>

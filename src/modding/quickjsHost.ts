@@ -1,12 +1,11 @@
 import {
-  getQuickJS,
   newQuickJSWASMModuleFromVariant,
   newVariant,
-  RELEASE_SYNC,
   shouldInterruptAfterDeadline,
   type QuickJSHandle,
   type QuickJSWASMModule,
-} from "quickjs-emscripten";
+} from "quickjs-emscripten-core";
+import RELEASE_SYNC from "@jitl/quickjs-wasmfile-release-sync";
 import type { HookResult, HookRunner } from "../engine/types.js";
 import { HookReturnSchemas, sanitizeHookValue } from "./schemas.js";
 
@@ -20,6 +19,22 @@ export interface QuickJSHostOptions {
 const DEFAULT_TIMEOUT_MS = 50;
 const DEFAULT_MEMORY_LIMIT = 16 * 1024 * 1024; // 16 MB
 const DEFAULT_MAX_STACK = 512 * 1024; // 512 KB
+
+const wasmModuleCache = new Map<string, Promise<QuickJSWASMModule>>();
+
+function getCachedQuickJS(wasmLocation?: string): Promise<QuickJSWASMModule> {
+  const key = wasmLocation ?? "__default__";
+  let pending = wasmModuleCache.get(key);
+  if (!pending) {
+    pending = wasmLocation
+      ? newQuickJSWASMModuleFromVariant(
+          newVariant(RELEASE_SYNC, { wasmLocation }),
+        )
+      : newQuickJSWASMModuleFromVariant(RELEASE_SYNC);
+    wasmModuleCache.set(key, pending);
+  }
+  return pending;
+}
 
 export function parseScriptRef(scriptRef: string): {
   file: string;
@@ -53,11 +68,7 @@ export class QuickJSHost implements HookRunner {
   }
 
   static async create(options: QuickJSHostOptions = {}): Promise<QuickJSHost> {
-    const wasm = options.wasmLocation
-      ? await newQuickJSWASMModuleFromVariant(
-          newVariant(RELEASE_SYNC, { wasmLocation: options.wasmLocation }),
-        )
-      : await getQuickJS();
+    const wasm = await getCachedQuickJS(options.wasmLocation);
     return new QuickJSHost(wasm, options);
   }
 

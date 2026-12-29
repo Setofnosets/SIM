@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Hearth and Horizon lantern icon">
+  <rect width="192" height="192" rx="40" fill="#171310"/>
+  <radialGradient id="g" cx="50%" cy="50%" r="42%">
+    <stop offset="0%" stop-color="#f2be6b" stop-opacity="0.5"/>
+    <stop offset="100%" stop-color="#dfa046" stop-opacity="0"/>
+  </radialGradient>
+  <circle cx="96" cy="96" r="78" fill="url(#g)"/>
+  <path d="M72 44 H120 L108 62 H84 Z M62 62 H130 L122 132 H70 Z M74 132 H118 L106 150 H86 Z" fill="#2a221c" stroke="#dfa046" stroke-width="5.5" stroke-linejoin="round"/>
+  <ellipse cx="96" cy="97" rx="20" ry="24" fill="#f0bc68" opacity="0.9"/>
+  <ellipse cx="96" cy="99" rx="9" ry="12" fill="#fff4d6"/>
+</svg>
